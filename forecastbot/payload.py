@@ -298,7 +298,10 @@ def _multiple_choice(entry: dict, rec: dict) -> tuple[dict, list[str]]:
         raise ForecastError(f"probabilities sum to {total:.4f}, not 1")
     k = len(options)
     floor = 0.001
-    out = {o: round(floor + (1 - floor * k) * v / total, 6) for o, v in zip(options, vals)}
+    if min(vals) / total >= floor:
+        out = {o: round(v / total, 6) for o, v in zip(options, vals)}
+    else:  # lift every option onto the floor, keeping the ratios of the rest
+        out = {o: round(floor + (1 - floor * k) * v / total, 6) for o, v in zip(options, vals)}
     drift = 1 - sum(out.values())
     top = max(out, key=out.get)
     out[top] = round(out[top] + drift, 6)

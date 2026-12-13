@@ -89,6 +89,11 @@ class MultipleChoice(unittest.TestCase):
         self.assertTrue(server_ok(body, MC))
         self.assertAlmostEqual(sum(body["probability_yes_per_category"].values()), 1.0, places=9)
 
+    def test_no_floor_needed_leaves_numbers_alone(self):
+        body, _ = payload.build({"probabilities": {"Democratic Party": 0.67, "Republican Party": 0.315, "Other": 0.015}}, MC)
+        self.assertEqual(body["probability_yes_per_category"],
+                         {"Democratic Party": 0.67, "Republican Party": 0.315, "Other": 0.015})
+
     def test_missing_option_refused(self):
         with self.assertRaises(ForecastError):
             payload.build({"probabilities": {"Democratic Party": 0.6, "Republican Party": 0.4}}, MC)

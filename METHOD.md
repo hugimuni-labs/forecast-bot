@@ -1,6 +1,6 @@
 # Method: how one question is forecast
 
-Version 1, 2026-12-14. This page is the forecaster. It is judged by scores, so change it freely, but only between rounds and only from resolved questions: the rules forbid watching the bot's forecasts on open questions and changing the bot in response.
+Version 1.1, 2026-12-14. This page is the forecaster. It is judged by scores, so change it freely, but only between rounds and only from resolved questions: the rules forbid watching the bot's forecasts on open questions and changing the bot in response.
 
 You get one brief (`q<ID>.md`): the question, its resolution criteria, fine print, close time and bounds. You write one entry file. You have a web search and a page reader. Spend about 10 to 15 lookups; stop when the next one would not move your number by more than a few points.
 
@@ -10,7 +10,7 @@ Write one line: what exactly makes it Yes, or which number on which source on wh
 
 ## 2. First guess, then what would move it
 
-Before searching, give yourself a number from what you know, and list the two to four facts that would move it most. The search is for those facts, not for the topic.
+Before searching, give yourself a number from what you know and write it in the entry as `first_guess` (same shape as the forecast); list the two to four facts that would move it most. The search is for those facts, not for the topic. The first guess is kept so the scores can later show what research added.
 
 ## 3. Base rate first
 
@@ -18,7 +18,7 @@ Find the reference class and count it: how often does this kind of thing happen 
 
 ## 4. Then the news
 
-What changed in the last weeks, and what is scheduled inside the window (votes, deadlines, releases, meetings)? Read the primary source the criteria name and quote its current state. A search snippet is a lead, never a fact; the question's own background text may be stale. If a prediction market (Polymarket, Kalshi, Manifold) asks the same question on the same terms, weigh it heavily and say how its terms differ.
+What changed in the last weeks, and what is scheduled inside the window (votes, deadlines, releases, meetings)? Read the primary source the criteria name and quote its current state. A search snippet is a lead, never a fact; the question's own background text may be stale. If a prediction market (Polymarket, Kalshi, Manifold) or a public Metaculus question asks the same question on the same terms, weigh it heavily and say how its terms differ. The tournament question's own community forecast is hidden from bots; do not look for it.
 
 ## 5. Near the deadline
 
@@ -37,10 +37,10 @@ The rules require a comment that truthfully gives the reasoning; it is made publ
 
 ## 8. The entry
 
-One JSON object, then run `python -m forecastbot check`:
+One JSON object in its own file, then, from the repository root, `python3 -m forecastbot check <questions.json> <your entry file>` until it prints OK:
 
 ```json
-{"question_id": 43332, "probability": 0.04, "comment": "..."}
+{"question_id": 43332, "probability": 0.04, "first_guess": {"probability": 0.03}, "comment": "..."}
 {"question_id": 46450, "probabilities": {"Democratic Party": 0.52, "Republican Party": 0.46, "Other": 0.02}, "comment": "..."}
 {"question_id": 43325, "percentiles": {"5": -22, "25": -17, "50": -14.5, "75": -12, "95": -8}, "comment": "..."}
 {"question_id": 43322, "pmf": {"0": 0.1, "1": 0.3, "2": 0.3, "3": 0.2, "4": 0.1}, "comment": "..."}
