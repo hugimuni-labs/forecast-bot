@@ -2,7 +2,7 @@
 
 A forecaster for the Metaculus bot tournaments (FutureEval, MiniBench). The forecasting is done by an agent body that reads and searches the web, following [METHOD.md](METHOD.md). This repository is the plain tool around it: `fetch` the open questions, `brief` them, `check` the forecasts against the server's rules, and `post` them with the comment the rules require. Python standard library only; no model API key and no paid service.
 
-Status, 2026-12-14: fetch and check have run against the live API. A dry run forecast five bot-testing-area questions (one of each type): see [runs/2026-12-14-dry](runs/2026-12-14-dry). Nothing has ever been posted: there is no token yet, so `post` is tested only up to the request.
+Status, 2026-12-13 23:45Z: fetch and check have run against the live API. A dry run had five fresh bodies forecast five bot-testing-area questions, one of each type, by METHOD.md, in parallel: all five pass `check`; each took 2.5 to 4 minutes and 50k to 65k tokens. See [runs/2026-12-13-dry](runs/2026-12-13-dry) (briefs, entries with their comments, check output, built payloads). Nothing has ever been posted: there is no token yet, so `post` is tested only up to the request (`--dry-run`), and both posting endpoints answer 403 without a token, so they exist.
 
 ## A round
 
