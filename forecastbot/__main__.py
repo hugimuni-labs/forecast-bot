@@ -1,6 +1,6 @@
 """forecast-bot: fetch questions, check forecasts, post them.
 
-    python -m forecastbot fetch TOURNAMENT [-o questions.json] [--post-ids 1,2,3]
+    python -m forecastbot fetch TOURNAMENT [TOURNAMENT ...] [-o questions.json] [--post-ids 1,2,3]
     python -m forecastbot brief questions.json [QUESTION_ID ...] [-d briefs/]
     python -m forecastbot check questions.json FORECASTS
     python -m forecastbot post questions.json FORECASTS [--receipts receipts.jsonl] [--dry-run]
@@ -45,12 +45,25 @@ def _load_forecasts(path: str) -> list[dict]:
 
 
 def cmd_fetch(a) -> int:
+    if not a.tournament and not a.post_ids:
+        print("name a tournament (or --post-ids)", file=sys.stderr)
+        return 2
     token = api.token_from_env()
+    recs, skipped, n_posts, seen = [], [], 0, set()
     if a.post_ids:
         posts = [api.get_post(int(p), token=token) for p in a.post_ids.split(",")]
+        r, skipped = questions.records_from_posts(posts)
+        recs, n_posts = r, len(posts)
     else:
-        posts = api.list_open_posts(a.tournament, token=token)
-    recs, skipped = questions.records_from_posts(posts)
+        for t in a.tournament:
+            posts = api.list_open_posts(t, token=token)
+            r, sk = questions.records_from_posts(posts)
+            n_posts += len(posts)
+            skipped += sk
+            for rec in r:
+                if rec["question_id"] not in seen:  # a question can sit in two projects
+                    seen.add(rec["question_id"])
+                    recs.append({**rec, "tournament": t})
     out = {
         "fetched_at": _now(),
         "tournament": a.tournament,
@@ -59,7 +72,10 @@ def cmd_fetch(a) -> int:
         "questions": recs,
     }
     Path(a.output).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-    print(f"{len(recs)} open questions from {len(posts)} posts -> {a.output}")
+    print(f"{len(recs)} open questions from {n_posts} posts -> {a.output}")
+    if not recs and not token:
+        print("  none open to an anonymous reader: bots-only tournaments show open questions"
+              " only with a bot's token (METACULUS_TOKEN); seen 2026-12-13 on 33121")
     for r in recs:
         mine = " (already forecast)" if r.get("my_forecast_start_time") else ""
         print(f"  q{r['question_id']:<7} {r['type']:<15} closes {r['scheduled_close_time']}  {r['title'][:70]}{mine}")
@@ -212,7 +228,8 @@ def main(argv=None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     f = sub.add_parser("fetch", help="open questions of a tournament to one JSON file")
-    f.add_argument("tournament", help="tournament id or slug (minibench, 33121, bot-testing-area)")
+    f.add_argument("tournament", nargs="*", default=[],
+                   help="one or more tournament ids or slugs (minibench 33121 bot-testing-area)")
     f.add_argument("-o", "--output", default="questions.json")
     f.add_argument("--post-ids", help="comma-separated post ids instead of the whole tournament")
     f.set_defaults(fn=cmd_fetch)
