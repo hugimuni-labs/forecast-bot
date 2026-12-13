@@ -89,11 +89,17 @@ def post(path, body, token):
     return _request("POST", path, body=body, token=token)
 
 
+_IDS: dict[str, int] = {}
+
+
 def tournament_id(tournament: str, token=None) -> int:
-    """A tournament slug or id -> its numeric id (projects/tournaments/<slug>/)."""
+    """A tournament slug or id -> its numeric id (projects/tournaments/<slug>/),
+    looked up once per process."""
     if str(tournament).isdigit():
         return int(tournament)
-    return int(get(f"projects/tournaments/{tournament}/", token=token)["id"])
+    if tournament not in _IDS:
+        _IDS[tournament] = int(get(f"projects/tournaments/{tournament}/", token=token)["id"])
+    return _IDS[tournament]
 
 
 def list_open_posts(tournament: str, token=None, page_size=100, max_pages=10):

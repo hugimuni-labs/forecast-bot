@@ -2,7 +2,7 @@
 
 A forecaster for the Metaculus bot tournaments (FutureEval, MiniBench). The forecasting is done by an agent body that reads and searches the web, following [METHOD.md](METHOD.md). This repository is the plain tool around it: `fetch` the open questions, `brief` them, `check` the forecasts against the server's rules, and `post` them with the comment the rules require. Python standard library only; no model API key and no paid service.
 
-Status, 2026-12-13 23:45Z: fetch and check have run against the live API. A dry run had five fresh bodies forecast five bot-testing-area questions, one of each type, by METHOD.md, in parallel: all five pass `check`; each took 2.5 to 4 minutes and 50k to 65k tokens. See [runs/2026-12-13-dry](runs/2026-12-13-dry) (briefs, entries with their comments, check output, built payloads). Nothing has ever been posted: there is no token yet, so `post` is tested only up to the request (`--dry-run`), and both posting endpoints answer 403 without a token, so they exist.
+Status, 2026-12-14 00:00Z: fetch and check have run against the live API. A dry run had five fresh bodies forecast five bot-testing-area questions, one of each type, by METHOD.md, in parallel: all five pass `check`; each took 2.5 to 4 minutes and 50k to 65k tokens. See [runs/2026-12-13-dry](runs/2026-12-13-dry) (briefs, entries with their comments, check output, built payloads). Nothing has ever been posted: there is no token yet, so `post` is tested only up to the request (`--dry-run`), and both posting endpoints answer 403 without a token, so they exist.
 
 ## A round
 
@@ -18,6 +18,27 @@ METACULUS_TOKEN=... python3 -m forecastbot post $R/questions.json $R/entries --r
 `post` skips any question the token's account already has a live forecast on (`--update` to forecast again), sends each forecast and its comment in one atomic call, reads the forecast back from the API, and writes one receipt line per question: what was sent, what was read back, or the error. `--dry-run` builds and prints, sending nothing. Run it from the repository root (or with `PYTHONPATH` set to it).
 
 The tournament can be a slug (`minibench`, `bot-testing-area`) or an id (33121 is Fall 2026, 33228 MiniBench, 32977 the bot testing area).
+
+## Unattended
+
+A Fall question is open for three hours, so nobody can run the season by hand. Three pieces run it:
+
+- **The watcher.** `python3 -m forecastbot pending minibench fall-futureeval-2026` prints one `pending q<ID> …` line per open question this account has not forecast that closes in more than 20 minutes. It prints one `missed q<ID> …` line per question that closed in the last 24 hours without a forecast from us, and one `error: …` line if anything fails, a missing or rejected token included. When there is nothing to do it prints nothing. No model is involved, so a quiet run costs no tokens: for the two tournaments it makes about 6 to 10 HTTP requests.
+- **The schedule.** A loom sense runs the watcher every 15 minutes, and the round's thread parks on it:
+  `brnrd runtime sense watch --every 15m --for <span> --lines '^(pending|missed|error)' -- env METACULUS_TOKEN_FILE=<path> PYTHONPATH=<repo> python3 -m forecastbot pending minibench fall-futureeval-2026`
+  then `brnrd runtime expect sense:watch~/^(pending|missed|error)/ --until <season end>`. A sense's output is news only when it changes, so a pending question wakes the body once. A 15-minute poll picks up a question at most 15 minutes after it opens, which leaves at least 2 h 45 min of its 3 hours. On 2026-12-13 a test sense run by the loom reached the API and fetched the bot testing area (exit 0).
+- **The round.** The woken body follows [ROUND.md](ROUND.md): prepare, one forecasting body per question in parallel, check, post, receipts.
+
+A slot that is missed shows up as a `missed` line, which wakes the body to report it. The watcher also flags its own failures (`error`), so a dead token or an API change does not go silent. One risk the watcher cannot fix: if the shared 5-hour Claude window is empty when a question arrives, no forecasting body can start.
+
+### Question windows, measured 2026-12-13
+
+- **Fall 2026 (33121):** all 100 of the most recently opened closed or resolved questions were open for exactly 3.0 hours. They opened on the 3-hour marks, 00:00 to 21:00Z: 15:00 21 times, 09:00 13, 03:00 12, 00:00 11, 12:00 10, 06:00 9, 18:00 8, 21:00 7. Between 1 and 12 opened per day, over 27 days from 2026-11-16 to 2026-12-13. Query, anonymous: `GET /api/posts/?tournaments=33121&statuses=closed&statuses=resolved&limit=100&order_by=-open_time`, reading `question.open_time` and `question.scheduled_close_time`. Open questions of this tournament do not show to an anonymous reader.
+- **MiniBench:** the slug `minibench` points at the current round, a project of its own (33228: 60 questions, forecasts from 2026-12-14 00:00Z to 2026-12-16 23:11:45Z, read from `GET /api/projects/tournaments/minibench/`). Past rounds are unlisted projects. An anonymous reader sees none of the current round's posts and no past round, so the per-question windows of MiniBench could not be measured without a token. The project's own dates give the round's window: about 71 hours, all questions at once.
+
+### The token
+
+`post`, `pending` and `prepare` read `METACULUS_TOKEN`, or the first line of the file named by `METACULUS_TOKEN_FILE`. The proposal: a file outside every repository, readable only by its owner, for example `~/.config/forecast-bot/token` (mode 600). The sense and the round body get only its path. The token never goes in this repository, in a letter or in a receipt.
 
 ## Rules that shape it
 
@@ -40,8 +61,9 @@ Read 2026-12-13 from the [resources page](https://www.metaculus.com/notebooks/38
 - `forecastbot/api.py`: HTTP to the API (retries on 429 and 5xx, honours `Retry-After`)
 - `forecastbot/questions.py`: posts to flat question records (groups flattened, conditionals skipped), and the markdown brief
 - `forecastbot/payload.py`: payload builders and the server's rules for each type; percentiles or a probability per value to a CDF
-- `forecastbot/__main__.py`: the commands
-- `tests/`: payload builders against real question shapes from the bot testing area (`python3 -m unittest discover -s tests`)
+- `forecastbot/__main__.py`: the commands (`fetch`, `pending`, `prepare`, `brief`, `check`, `post`)
+- `ROUND.md`: what a woken body does in a round
+- `tests/`: payload builders against real question shapes from the bot testing area; the watcher and post's safeguards with the API mocked (`python3 -m unittest discover -s tests`)
 - `runs/`: one folder per run: questions, briefs, entries, check output, receipts
 
 ## Known limits
