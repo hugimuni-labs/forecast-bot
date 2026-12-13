@@ -1,0 +1,22 @@
+{
+ "question_id": 43322,
+ "pmf": {
+  "0": 0.003,
+  "1": 0.004,
+  "2": 0.022,
+  "3": 0.08,
+  "4": 0.09,
+  "5": 0.6,
+  "6": 0.165,
+  "7": 0.025,
+  "8": 0.006,
+  "9": 0.002,
+  "10": 0.0005,
+  "11": 0.0005,
+  "12": 0.0005,
+  "13": 0.0005,
+  "14": 0.0005,
+  "15": 0.0005
+ },
+ "comment": "The question counts how many of 15 named officials leave, or announce they will leave, before January 1, 2027. The criteria name no start date, and the background says none had turned over when the question was written, so I read it as a cumulative count of the named incumbents. Five have already gone. Kristi Noem left DHS in March 2026 and Pam Bondi was fired as Attorney General on April 2, 2026 (Wikipedia's list of dismissals and resignations; Sinclair 'Recent Cabinet departures' explainer). Tulsi Gabbard announced her resignation as DNI on May 22, 2026, effective June 30 (Axios, Al Jazeera, May 22). Susie Wiles resigned as chief of staff on November 5-6, and Stephen Miller replaced her on November 9 (Al Jazeera, Nov 6). Wikipedia's Homeland Security Advisor page names Anthony Salisbury as Miller's successor from November 12, so Miller has left his listed role. Brookings' tracker (updated Dec 10, 2026) shows Cabinet turnover at three positions, none of them others on this list. I found no departure for Rubio, Bessent, Hegseth, Kennedy, Lutnick, Ratcliffe, Vought, Patel, Homan or Navarro. Two things could change the count. The first is resolution reading. Noem and Bondi left before the April 27 open date but are still named as incumbents, and Miller moved up rather than out. I give each about a 12% chance of being excluded, which puts about 22% on a count below five. The second is new exits in the last 18 days. On Dec 2 there were reports that Trump asked about replacements for Hegseth, which he denied on Dec 3 (political.org, Dec 12). Lutnick faces a Senate Banking Committee appearance on Dec 17 under threat of subpoena, after months of calls to resign over Epstein ties. Democrats take a 56-44 Senate in January, which gives some reason to move before then. Since the question opened, three listed officials have left in about 7.5 months. I put about 7% each on Hegseth and Lutnick and about 15% across the other eight, so roughly a 24% chance of one or more new exits. Forecast: 5 at about 60%, 6 at 17%, 3 or 4 at 17%, with small tails."
+}

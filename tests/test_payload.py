@@ -154,6 +154,29 @@ class Continuous(unittest.TestCase):
         self.assertTrue(server_ok(body, DATE))
         self.assertEqual(body["continuous_cdf"][0], 0.0)
 
+    def test_date_puts_nothing_before_today(self):
+        # range opens 2022-05-29 (closed); 5th percentile 2027-05-25
+        pct = {"5": "2027-05-25", "50": "2029-03-01", "95": "2036-01-01"}
+        body, _ = payload.build({"percentiles": pct, "lowest": "2026-12-14"}, DATE)
+        self.assertTrue(server_ok(body, DATE))
+        c = body["continuous_cdf"]
+        today = int(200 * payload.to_location(payload._value("2026-12-14", "date"), DATE["scaling"]))
+        # before today only the server's even 1% floor is left
+        self.assertLess(c[today], 0.0105 * today / 200 + 1e-6)
+        # the 5% of the 5th percentile sits between today and 2027-05-25
+        self.assertGreater(c[-1] - c[today], 0.05)
+
+    def test_lowest_above_a_percentile_refused(self):
+        with self.assertRaises(ForecastError):
+            payload.build({"percentiles": {"5": "2026-01-01", "50": "2028-01-01"}, "lowest": "2026-12-14"}, DATE)
+
+    def test_numeric_highest(self):
+        body, _ = payload.build({"percentiles": {"5": 6.0e6, "50": 7e6, "95": 8e6}, "highest": 8.2e6}, NUMERIC_OPEN)
+        self.assertTrue(server_ok(body, NUMERIC_OPEN))
+        hi = int(200 * payload.to_location(8.2e6, NUMERIC_OPEN["scaling"])) + 1
+        c = body["continuous_cdf"]
+        self.assertLess(c[-1] - c[hi], 0.0105 * (200 - hi) / 200 + 1e-6)
+
     def test_every_numeric_shape_passes_server_rules(self):
         for rec in (NUMERIC_OPEN, NUMERIC_NEG, DISCRETE_CLOSED, DISCRETE_71, DATE):
             s = rec["scaling"]
@@ -162,7 +185,7 @@ class Continuous(unittest.TestCase):
                 mid = lo + (hi - lo) * 0.4
                 w = (hi - lo) * spread
                 pct = {"5": mid - w, "50": mid, "95": mid + w}
-                body, _ = payload.build({"percentiles": pct}, rec)
+                body, _ = payload.build({"percentiles": pct, "lowest": None}, rec)
                 self.assertTrue(server_ok(body, rec), (rec["question_id"], spread))
 
 

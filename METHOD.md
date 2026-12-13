@@ -1,12 +1,12 @@
 # Method: how one question is forecast
 
-Version 1.1, 2026-12-14. This page is the forecaster. It is judged by scores, so change it freely, but only between rounds and only from resolved questions: the rules forbid watching the bot's forecasts on open questions and changing the bot in response.
+Version 1.2, 2026-12-14. This page is the forecaster. It is judged by scores, so change it freely, but only between rounds and only from resolved questions: the rules forbid watching the bot's forecasts on open questions and changing the bot in response.
 
 You get one brief (`q<ID>.md`): the question, its resolution criteria, fine print, close time and bounds. You write one entry file. You have a web search and a page reader. Spend about 10 to 15 lookups; stop when the next one would not move your number by more than a few points.
 
 ## 1. Read what resolves it
 
-Write one line: what exactly makes it Yes, or which number on which source on which date. Note today's date, the close date and the resolve date. Fine print beats the title. Events before the question's open date do not count unless the criteria say a cumulative total.
+Write one line: what exactly makes it Yes, or which number on which source on which date. Note today's date, the close date and the resolve date. Fine print beats the title. Check which events count: one before the question opened counts only if the criteria include it (a running total, a list fixed when it was written). When it is unclear, say so in the comment and price the doubt.
 
 ## 2. First guess, then what would move it
 
@@ -28,7 +28,7 @@ Little time left favours the status quo. If something must happen within the win
 
 - Binary: never 0 or 1. Stay between 3% and 97% unless the record settles it; then 1% or 99%. A confident miss costs far more than a confident hit gains.
 - Multiple choice: every option at least 1%; probabilities sum to 1.
-- Numeric and date: five percentiles (5, 25, 50, 75, 95). Make the 5 to 95 range as wide as real past moves over the same time, then a bit wider. Check the tails against the bounds: an open bound means outcomes beyond it are possible.
+- Numeric and date: at least five percentiles (5, 25, 50, 75, 95); add more (1, 10, 90, 99) where the shape needs them. Make the 5 to 95 range as wide as real past moves over the same time, then a bit wider. Check the tails against the bounds: an open bound means outcomes beyond it are possible. If some values are no longer possible, say so with `lowest` or `highest`; on a date question `lowest` is today unless you set it. The server spreads at least 1% evenly over the whole range whatever you write.
 - Discrete counts: a probability per value (`pmf`) when there are few values; percentiles otherwise.
 
 ## 7. The comment

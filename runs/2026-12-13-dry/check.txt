@@ -1,0 +1,6 @@
+OK   q43322 discrete: Forecast: 10%: 3.37 Officials, 50%: 5 Officials, 90%: 6.14 Officials
+OK   q43325 numeric: Forecast: 10%: -26.5 %, 50%: -23.0 %, 90%: -19.8 %
+OK   q43326 date: Forecast: 10%: above range, 50%: above range, 90%: above range, 94% above 2027-05-28
+OK   q43332 binary: Forecast: 1.0% Yes
+OK   q46450 multiple_choice: Forecast: Democratic Party 67.0%, Republican Party 31.5%, Other 1.5%
+5 ok, 0 with errors, 5 open questions without a forecast

@@ -80,12 +80,15 @@ def _pct_key(k) -> float:
     return p / 100
 
 
-def raw_cdf_from_percentiles(percentiles: dict, rec: dict) -> list[float]:
+def raw_cdf_from_percentiles(percentiles: dict, rec: dict, lowest=None, highest=None) -> list[float]:
     """Piecewise-linear CDF through the given percentiles, before standardising.
 
-    Beyond the outermost percentiles: a closed bound pins the CDF to 0 or 1;
-    an open bound continues the slope of the two outermost points, floored so
-    some mass always stays outside it.
+    `lowest` and `highest` are the least and greatest outcomes still possible
+    (a date question's event cannot come before today): the outermost
+    percentile's mass is spread from there, not from the question's bound.
+    Beyond the outermost percentiles otherwise: a closed bound pins the CDF to
+    0 or 1; an open bound continues the slope of the two outermost points,
+    floored so some mass always stays outside it.
     """
     s, qtype = rec["scaling"], rec["type"]
     n = s["inbound_outcome_count"] or DEFAULT_OUTCOMES
@@ -109,6 +112,22 @@ def raw_cdf_from_percentiles(percentiles: dict, rec: dict) -> list[float]:
     for (l1, h1), (l2, h2) in zip(curve, curve[1:]):
         if h2 < h1:
             raise ForecastError("percentiles are not monotone once placed on the question's axis")
+
+    # lowest and highest possible outcomes
+    if lowest is not None:
+        lo_loc = to_location(_value(lowest, qtype), s)
+        if lo_loc > curve[0][0]:
+            raise ForecastError(f"a percentile lies below 'lowest' ({lowest})")
+        if lo_loc > 0:
+            floor_h = OPEN_TAIL if s["open_lower_bound"] else 0.0
+            curve[0:0] = [(0.0, floor_h), (lo_loc, floor_h)] if lo_loc < curve[0][0] else [(0.0, floor_h)]
+    if highest is not None:
+        hi_loc = to_location(_value(highest, qtype), s)
+        if hi_loc < curve[-1][0]:
+            raise ForecastError(f"a percentile lies above 'highest' ({highest})")
+        if hi_loc < 1:
+            top_h = 1 - OPEN_TAIL if s["open_upper_bound"] else 1.0
+            curve += [(hi_loc, top_h), (1.0, top_h)] if hi_loc > curve[-1][0] else [(1.0, top_h)]
 
     # lower tail
     l1, h1 = curve[0]
@@ -309,6 +328,16 @@ def _multiple_choice(entry: dict, rec: dict) -> tuple[dict, list[str]]:
     return {"probability_yes": None, "probability_yes_per_category": out, "continuous_cdf": None}, warn
 
 
+def _today_if_date(rec: dict):
+    """An open date question has not happened yet (it would have resolved),
+    so by default nothing before today is possible. An entry overrides this
+    with its own `lowest`, or `"lowest": null` for none."""
+    if rec["type"] != "date":
+        return None
+    now = datetime.now(timezone.utc).timestamp()
+    return now if rec["scaling"]["range_min"] < now < rec["scaling"]["range_max"] else None
+
+
 def _continuous(entry: dict, rec: dict) -> tuple[dict, list[str]]:
     if "cdf" in entry:
         raw = [float(v) for v in entry["cdf"]]
@@ -317,7 +346,8 @@ def _continuous(entry: dict, rec: dict) -> tuple[dict, list[str]]:
             raise ForecastError("'pmf' is for discrete questions; give 'percentiles'")
         raw = raw_cdf_from_pmf(entry["pmf"], rec, float(entry.get("below", 0)), float(entry.get("above", 0)))
     elif "percentiles" in entry:
-        raw = raw_cdf_from_percentiles(entry["percentiles"], rec)
+        lowest = entry.get("lowest", _today_if_date(rec))
+        raw = raw_cdf_from_percentiles(entry["percentiles"], rec, lowest, entry.get("highest"))
     else:
         raise ForecastError(f"{rec['type']} forecast needs 'percentiles' (or 'pmf' for discrete, or a raw 'cdf')")
     n = rec["scaling"]["inbound_outcome_count"]
@@ -370,6 +400,12 @@ def summary(payload: dict, rec: dict) -> str:
     for q in (0.1, 0.5, 0.9):
         v = quantile(cdf, q, rec)
         qs.append(f"{int(q * 100)}%: " + (_fmt(v, rec) + unit if v is not None else ("below range" if q < cdf[0] else "above range")))
+    s = rec["scaling"]
+    lo, hi = _fmt(from_location(0, s), rec), _fmt(from_location(1, s), rec)
+    if s["open_lower_bound"] and cdf[0] >= 0.05:
+        qs.append(f"{cdf[0] * 100:.0f}% below {lo}")
+    if s["open_upper_bound"] and 1 - cdf[-1] >= 0.05:
+        qs.append(f"{(1 - cdf[-1]) * 100:.0f}% above {hi}")
     return "Forecast: " + ", ".join(qs)
 
 
