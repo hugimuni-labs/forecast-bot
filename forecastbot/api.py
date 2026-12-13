@@ -89,7 +89,7 @@ def tournament_id(tournament: str, token=None) -> int:
 
 
 def list_open_posts(tournament: str, token=None, page_size=100, max_pages=10):
-    """Every open post of a tournament (id or slug), all pages.
+    """Every open post of a tournament (id or slug), page by page.
 
     The slug is turned into an id first: a filter the API does not recognise
     would widen the list to the whole site, so the pages are capped too.
@@ -105,10 +105,13 @@ def list_open_posts(tournament: str, token=None, page_size=100, max_pages=10):
     url = "posts/"
     for _ in range(max_pages):
         page = get(url, params=params, token=token)
-        posts.extend(page.get("results", []))
+        results = page.get("results", [])
+        posts.extend(results)
         url = page.get("next")
         params = None  # `next` carries its own query string
-        if not url:
+        # The API filters after paging, so a page can come back short, and it
+        # offers `next` even past the end (read 2026-12-13): stop at an empty page.
+        if not url or not results:
             return posts
         time.sleep(1)
     raise ApiError(0, f"more than {max_pages * page_size} open posts; is the tournament filter right?", url)

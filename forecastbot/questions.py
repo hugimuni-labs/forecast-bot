@@ -115,16 +115,18 @@ def brief(rec: dict, today: str | None = None) -> str:
     if s:
         lo = "open" if s["open_lower_bound"] else "closed"
         hi = "open" if s["open_upper_bound"] else "closed"
-        lines.append(
-            f"- range: {s['nominal_min'] if s['nominal_min'] is not None else s['range_min']} ({lo})"
-            f" to {s['nominal_max'] if s['nominal_max'] is not None else s['range_max']} ({hi})"
-            + (f" · log scale, zero point {s['zero_point']}" if s.get("zero_point") is not None else "")
-            + (f" · {s['inbound_outcome_count']} outcomes" if rec["type"] == "discrete" else "")
-        )
         if rec["type"] == "date":
             lo_d = datetime.fromtimestamp(s["range_min"], timezone.utc).date()
             hi_d = datetime.fromtimestamp(s["range_max"], timezone.utc).date()
-            lines.append(f"- date range: {lo_d} to {hi_d}")
+            lines.append(f"- range: {lo_d} ({lo}) to {hi_d} ({hi})")
+        else:
+            lo_v = s["nominal_min"] if s["nominal_min"] is not None else s["range_min"]
+            hi_v = s["nominal_max"] if s["nominal_max"] is not None else s["range_max"]
+            lines.append(
+                f"- range: {lo_v} ({lo}) to {hi_v} ({hi})"
+                + (f" · log scale, zero point {s['zero_point']}" if s.get("zero_point") is not None else "")
+                + (f" · {s['inbound_outcome_count']} outcomes" if rec["type"] == "discrete" else "")
+            )
     lines += [
         "",
         "## Resolution criteria",

@@ -2,8 +2,10 @@
 
     python -m forecastbot fetch TOURNAMENT [-o questions.json] [--post-ids 1,2,3]
     python -m forecastbot brief questions.json [QUESTION_ID ...] [-d briefs/]
-    python -m forecastbot check questions.json forecasts.json
-    python -m forecastbot post questions.json forecasts.json [--receipts receipts.jsonl] [--dry-run]
+    python -m forecastbot check questions.json FORECASTS
+    python -m forecastbot post questions.json FORECASTS [--receipts receipts.jsonl] [--dry-run]
+
+FORECASTS is a JSON file or a directory of one-entry q<ID>.json files.
 
 The forecasting itself is done by a reader (an agent body) between `brief`
 and `check`, following METHOD.md. This tool never forecasts.
@@ -30,8 +32,16 @@ def _load_questions(path: str) -> dict[int, dict]:
 
 
 def _load_forecasts(path: str) -> list[dict]:
-    data = json.loads(Path(path).read_text())
-    return data["forecasts"] if isinstance(data, dict) else data
+    """A forecasts file ({"forecasts": [...]} or a list), or a directory of
+    one-entry files (q<ID>.json), so bodies forecasting in parallel never
+    write the same file."""
+    p = Path(path)
+    if p.is_dir():
+        return [json.loads(f.read_text()) for f in sorted(p.glob("*.json"))]
+    data = json.loads(p.read_text())
+    if isinstance(data, dict):
+        return data["forecasts"] if "forecasts" in data else [data]
+    return data
 
 
 def cmd_fetch(a) -> int:
