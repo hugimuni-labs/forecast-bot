@@ -1,6 +1,8 @@
 """forecast-bot: fetch questions, check forecasts, post them.
 
     python -m forecastbot fetch TOURNAMENT [TOURNAMENT ...] [-o questions.json] [--post-ids 1,2,3]
+    python -m forecastbot pending TOURNAMENT [...]          (the watcher a scheduled sense runs)
+    python -m forecastbot prepare TOURNAMENT [...] --dir runs/<stamp>
     python -m forecastbot brief questions.json [QUESTION_ID ...] [-d briefs/]
     python -m forecastbot check questions.json FORECASTS
     python -m forecastbot post questions.json FORECASTS [--receipts receipts.jsonl] [--dry-run]
@@ -44,26 +46,59 @@ def _load_forecasts(path: str) -> list[dict]:
     return data
 
 
+def minutes_left(rec: dict, now: datetime | None = None) -> float:
+    close = rec.get("scheduled_close_time")
+    if not close:
+        return float("inf")
+    now = now or datetime.now(timezone.utc)
+    return (datetime.fromisoformat(close.replace("Z", "+00:00")) - now).total_seconds() / 60
+
+
+def live_forecast_ids(qids: list[int], token: str) -> set[int]:
+    """Questions on which the token's account has a forecast still standing."""
+    now = datetime.now(timezone.utc).timestamp()
+    out = set()
+    for qid, fcs in api.my_forecasts(qids, token).items():
+        if any(f.get("end_time") is None or f["end_time"] > now for f in fcs):
+            out.add(qid)
+    return out
+
+
+def gather(tournaments, token, min_minutes=0.0, pending=False):
+    """Open questions of the tournaments: (records, skipped notes, post count).
+    `pending` drops what the token's account already forecast; `min_minutes`
+    drops what closes sooner than that."""
+    recs, skipped, n_posts, seen = [], [], 0, set()
+    for t in tournaments:
+        posts = api.list_open_posts(t, token=token)
+        r, sk = questions.records_from_posts(posts)
+        n_posts += len(posts)
+        skipped += sk
+        for rec in r:
+            if rec["question_id"] not in seen:  # a question can sit in two projects
+                seen.add(rec["question_id"])
+                recs.append({**rec, "tournament": t})
+    if min_minutes:
+        for rec in [r for r in recs if minutes_left(r) < min_minutes]:
+            skipped.append(f"q{rec['question_id']}: closes in {minutes_left(rec):.0f} min, too soon")
+            recs.remove(rec)
+    if pending and token and recs:
+        mine = live_forecast_ids([r["question_id"] for r in recs], token)
+        recs = [r for r in recs if r["question_id"] not in mine]
+    return recs, skipped, n_posts
+
+
 def cmd_fetch(a) -> int:
     if not a.tournament and not a.post_ids:
         print("name a tournament (or --post-ids)", file=sys.stderr)
         return 2
     token = api.token_from_env()
-    recs, skipped, n_posts, seen = [], [], 0, set()
     if a.post_ids:
         posts = [api.get_post(int(p), token=token) for p in a.post_ids.split(",")]
-        r, skipped = questions.records_from_posts(posts)
-        recs, n_posts = r, len(posts)
+        recs, skipped = questions.records_from_posts(posts)
+        n_posts = len(posts)
     else:
-        for t in a.tournament:
-            posts = api.list_open_posts(t, token=token)
-            r, sk = questions.records_from_posts(posts)
-            n_posts += len(posts)
-            skipped += sk
-            for rec in r:
-                if rec["question_id"] not in seen:  # a question can sit in two projects
-                    seen.add(rec["question_id"])
-                    recs.append({**rec, "tournament": t})
+        recs, skipped, n_posts = gather(a.tournament, token, a.min_minutes, a.pending)
     out = {
         "fetched_at": _now(),
         "tournament": a.tournament,
@@ -81,6 +116,67 @@ def cmd_fetch(a) -> int:
         print(f"  q{r['question_id']:<7} {r['type']:<15} closes {r['scheduled_close_time']}  {r['title'][:70]}{mine}")
     for s in skipped:
         print(f"  skipped: {s}")
+    return 0
+
+
+def cmd_pending(a) -> int:
+    """The watcher a scheduled sense runs: one line per question that needs a
+    forecast, one per question that closed in the last hours without one, and
+    nothing at all when there is nothing to do. It never fails silently: any
+    error is a line too. No model is involved, so a quiet run costs no tokens."""
+    token = api.token_from_env()
+    if not token:
+        print("error: no Metaculus token (METACULUS_TOKEN or METACULUS_TOKEN_FILE)")
+        return 0
+    try:
+        recs, _, _ = gather(a.tournament, token, a.min_minutes, pending=True)
+        for r in recs:
+            print(f"pending q{r['question_id']} {r['type']} closes {r['scheduled_close_time']} ({r['tournament']})")
+        if a.missed_hours:
+            now = datetime.now(timezone.utc)
+            closed = []
+            for t in a.tournament:
+                for rec in questions.records_from_posts(api.list_recent_closed_posts(t, token), now=now, open_only=False)[0]:
+                    ago = -minutes_left(rec, now) / 60
+                    if 0 <= ago <= a.missed_hours:
+                        closed.append(rec)
+            if closed:
+                mine = _any_forecast_ids([r["question_id"] for r in closed], token)
+                for r in closed:
+                    if r["question_id"] not in mine:
+                        print(f"missed q{r['question_id']} closed {r['scheduled_close_time']}")
+    except api.ApiError as e:
+        print(f"error: {e}"[:300])
+    return 0
+
+
+def _any_forecast_ids(qids, token) -> set[int]:
+    return {q for q, fcs in api.my_forecasts(qids, token).items() if fcs}
+
+
+def cmd_prepare(a) -> int:
+    """First half of a round: the pending questions, briefed, in one run folder."""
+    token = api.token_from_env()
+    if not token and not a.anonymous:
+        print("METACULUS_TOKEN is not set (or pass --anonymous to prepare without filtering)", file=sys.stderr)
+        return 2
+    d = Path(a.dir)
+    (d / "briefs").mkdir(parents=True, exist_ok=True)
+    (d / "entries").mkdir(exist_ok=True)
+    recs, skipped, _ = gather(a.tournament, token, a.min_minutes, pending=bool(token))
+    if a.limit:
+        recs = recs[: a.limit]
+    (d / "questions.json").write_text(json.dumps(
+        {"fetched_at": _now(), "tournament": a.tournament, "authenticated": bool(token),
+         "skipped": skipped, "questions": recs}, indent=1, ensure_ascii=False) + "\n")
+    if not recs:
+        print("nothing pending")
+        return 0
+    for r in recs:
+        (d / "briefs" / f"q{r['question_id']}.md").write_text(questions.brief(r))
+        print(f"q{r['question_id']} {r['type']} closes {r['scheduled_close_time']} "
+              f"({minutes_left(r):.0f} min) brief {d / 'briefs' / ('q%d.md' % r['question_id'])}")
+    print(f"{len(recs)} to forecast; post before {min(r['scheduled_close_time'] for r in recs)}")
     return 0
 
 
@@ -171,7 +267,10 @@ def cmd_post(a) -> int:
             qid = rec["question_id"]
             line = {"at": _now(), "question_id": qid, "post_id": rec["post_id"], "url": rec["url"],
                     "type": rec["type"], "sent": payload.summary(body, rec)}
-            if a.dry_run:
+            left = minutes_left(rec)
+            if left < a.min_minutes:
+                line["status"] = f"refused: closes in {left:.0f} min"
+            elif a.dry_run:
                 line["status"] = "dry-run"
                 print(json.dumps({"forecast": body, "comment": com})[:400])
             elif existing.get(qid):
@@ -180,19 +279,26 @@ def cmd_post(a) -> int:
             else:
                 try:
                     api.submit_forecast_and_comment(body, com, token)
-                    back = api.my_forecasts([qid], token).get(qid) or []
+                except api.ApiError as e:
+                    line["status"] = f"failed: HTTP {e.status}"
+                    line["error"] = e.body[:1000]
+                    failed += 1
+                else:
+                    # The post is in; a failing read-back must not call it failed.
+                    try:
+                        back = api.my_forecasts([qid], token).get(qid) or []
+                    except api.ApiError as e:
+                        back = None
+                        line["status"] = "posted, read-back failed"
+                        line["error"] = str(e)[:500]
                     if back:
                         latest = back[-1]
                         line["status"] = "posted"
                         line["read_back_start_time"] = _iso(latest.get("start_time"))
                         line["read_back"] = _readback_summary(latest, rec)
-                    else:
+                    elif back == []:
                         line["status"] = "sent, but no forecast read back"
                         failed += 1
-                except api.ApiError as e:
-                    line["status"] = f"failed: HTTP {e.status}"
-                    line["error"] = e.body[:1000]
-                    failed += 1
             print(f"{line['status']:<28} q{qid} {line['sent']}")
             if receipts:
                 receipts.write(json.dumps(line, ensure_ascii=False) + "\n")
@@ -200,6 +306,10 @@ def cmd_post(a) -> int:
     finally:
         if receipts:
             receipts.close()
+    entered = {r[0].get("question_id") for r in rows}
+    missing = [q for q in qs if q not in entered]
+    if missing:
+        print(f"{len(missing)} questions in {a.questions} have no entry: " + " ".join(f"q{q}" for q in missing))
     return 1 if failed or len(good) < len(rows) else 0
 
 
@@ -232,7 +342,23 @@ def main(argv=None) -> int:
                    help="one or more tournament ids or slugs (minibench 33121 bot-testing-area)")
     f.add_argument("-o", "--output", default="questions.json")
     f.add_argument("--post-ids", help="comma-separated post ids instead of the whole tournament")
+    f.add_argument("--pending", action="store_true", help="drop questions this account already forecast (needs the token)")
+    f.add_argument("--min-minutes", type=float, default=0, help="drop questions closing sooner than this")
     f.set_defaults(fn=cmd_fetch)
+
+    w = sub.add_parser("pending", help="the watcher: pending, missed and error lines, nothing when idle")
+    w.add_argument("tournament", nargs="+")
+    w.add_argument("--min-minutes", type=float, default=20, help="ignore questions closing sooner than this")
+    w.add_argument("--missed-hours", type=float, default=24, help="report questions closed this recently with no forecast")
+    w.set_defaults(fn=cmd_pending)
+
+    r = sub.add_parser("prepare", help="first half of a round: pending questions and their briefs in one folder")
+    r.add_argument("tournament", nargs="+")
+    r.add_argument("--dir", required=True)
+    r.add_argument("--min-minutes", type=float, default=20, help="skip questions closing sooner than this")
+    r.add_argument("--limit", type=int, default=0, help="at most this many questions")
+    r.add_argument("--anonymous", action="store_true", help="allow running without a token (no filtering of ours)")
+    r.set_defaults(fn=cmd_prepare)
 
     b = sub.add_parser("brief", help="questions as markdown for the forecaster")
     b.add_argument("questions")
@@ -252,6 +378,7 @@ def main(argv=None) -> int:
     s.add_argument("--receipts", default="receipts.jsonl")
     s.add_argument("--dry-run", action="store_true", help="build and print, send nothing")
     s.add_argument("--update", action="store_true", help="forecast again where we already have one")
+    s.add_argument("--min-minutes", type=float, default=5, help="refuse to post a question closing sooner than this")
     s.set_defaults(fn=cmd_post)
 
     a = p.parse_args(argv)

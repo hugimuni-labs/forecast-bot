@@ -71,8 +71,8 @@ def _is_open(q: dict, now: datetime) -> bool:
     return True
 
 
-def records_from_posts(posts: list[dict], now: datetime | None = None) -> tuple[list[dict], list[str]]:
-    """(records, skipped notes)."""
+def records_from_posts(posts: list[dict], now: datetime | None = None, open_only: bool = True) -> tuple[list[dict], list[str]]:
+    """(records, skipped notes). `open_only=False` keeps closed questions too."""
     now = now or datetime.now(timezone.utc)
     out, skipped = [], []
     for post in posts:
@@ -91,7 +91,7 @@ def records_from_posts(posts: list[dict], now: datetime | None = None) -> tuple[
             if q.get("type") not in TYPES:
                 skipped.append(f"post {post['id']} q {q.get('id')}: type {q.get('type')!r} not supported")
                 continue
-            if not _is_open(q, now):
+            if open_only and not _is_open(q, now):
                 continue
             out.append(_record(post, q, g))
     out.sort(key=lambda r: (r["scheduled_close_time"] or "", r["question_id"]))

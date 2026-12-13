@@ -27,7 +27,15 @@ class ApiError(Exception):
 
 
 def token_from_env() -> str | None:
+    """METACULUS_TOKEN, or the first line of the file METACULUS_TOKEN_FILE names
+    (a file outside any repository, readable only by its owner)."""
     tok = os.environ.get("METACULUS_TOKEN", "").strip()
+    if not tok and os.environ.get("METACULUS_TOKEN_FILE"):
+        try:
+            with open(os.path.expanduser(os.environ["METACULUS_TOKEN_FILE"])) as f:
+                tok = f.readline().strip()
+        except OSError:
+            tok = ""
     return tok or None
 
 
@@ -115,6 +123,13 @@ def list_open_posts(tournament: str, token=None, page_size=100, max_pages=10):
             return posts
         time.sleep(1)
     raise ApiError(0, f"more than {max_pages * page_size} open posts; is the tournament filter right?", url)
+
+
+def list_recent_closed_posts(tournament: str, token=None, limit=50):
+    """The most recently opened closed posts of a tournament (one page)."""
+    params = {"tournaments": tournament_id(tournament, token), "statuses": "closed",
+              "limit": limit, "order_by": "-open_time"}
+    return get("posts/", params=params, token=token).get("results", [])
 
 
 def get_post(post_id: int, token=None):
