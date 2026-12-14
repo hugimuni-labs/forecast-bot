@@ -1,0 +1,4 @@
+OK   q47319 discrete: Forecast: 10%: 30.2 °C, 50%: 32.4 °C, 90%: 34.1 °C
+OK   q47320 numeric: Forecast: 10%: 558.6 yards, 50%: 672.2 yards, 90%: 810.7 yards
+OK   q47321 discrete: Forecast: 10%: 77.9 %, 50%: 89.1 %, 90%: 104.6 %
+3 ok, 0 with errors, 0 open questions without a forecast

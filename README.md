@@ -2,7 +2,7 @@
 
 A forecaster for the Metaculus bot tournaments (FutureEval, MiniBench). The forecasting is done by an agent body that reads and searches the web, following [METHOD.md](METHOD.md). This repository is the plain tool around it: `fetch` the open questions, `brief` them, `check` the forecasts against the server's rules, and `post` them with the comment the rules require. Python standard library only; no model API key and no paid service.
 
-Status, 2026-12-14 00:00Z: fetch and check have run against the live API. A dry run had five fresh bodies forecast five bot-testing-area questions, one of each type, by METHOD.md, in parallel: all five pass `check`; each took 2.5 to 4 minutes and 50k to 65k tokens. See [runs/2026-12-13-dry](runs/2026-12-13-dry) (briefs, entries with their comments, check output, built payloads). Nothing has ever been posted: there is no token yet, so `post` is tested only up to the request (`--dry-run`), and both posting endpoints answer 403 without a token, so they exist.
+Status, 2026-12-14 03:30Z: live. The bot is HugiMuni-bot (Metaculus user 316188), entered for HugiMuni. The first post went to the bot testing area at 03:23:15Z ([runs/2026-12-14-first-post](runs/2026-12-14-first-post)), and the first round went to MiniBench at 03:22Z to 03:27:42Z: three questions, three bodies in parallel, each 3 to 4.5 minutes and 52k to 58k tokens ([runs/2026-12-14T0322Z](runs/2026-12-14T0322Z)). For every post, the forecast was read back from the post itself (`my_forecasts.latest`) and its comment from the comments list, both through calls other than the one that posted. The dry run before the token is in [runs/2026-12-13-dry](runs/2026-12-13-dry).
 
 ## A round
 
@@ -26,7 +26,7 @@ A Fall question is open for three hours, so nobody can run the season by hand. T
 - **The watcher.** `python3 -m forecastbot pending minibench fall-futureeval-2026` prints one `pending q<ID> …` line per open question this account has not forecast that closes in more than 20 minutes. It prints one `missed q<ID> …` line per question that closed in the last 24 hours without a forecast from us, and one `error: …` line if anything fails, a missing or rejected token included. When there is nothing to do it prints nothing. No model is involved, so a quiet run costs no tokens: for the two tournaments it makes about 6 to 10 HTTP requests.
 - **The schedule.** A loom sense runs the watcher every 15 minutes, and the round's thread parks on it:
   `brnrd runtime sense watch --every 15m --for <span> --lines '^(pending|missed|error)' -- env METACULUS_TOKEN_FILE=<path> PYTHONPATH=<repo> python3 -m forecastbot pending minibench fall-futureeval-2026`
-  then `brnrd runtime expect sense:watch~/^(pending|missed|error)/ --until <season end>`. A sense's output is news only when it changes, so a pending question wakes the body once. A 15-minute poll picks up a question at most 15 minutes after it opens, which leaves at least 2 h 45 min of its 3 hours. On 2026-12-13 a test sense run by the loom reached the API and fetched the bot testing area (exit 0).
+  then `brnrd runtime expect sense:watch~/^(pending|missed|error)/ --until <season end>`. The live sense (armed 2026-12-14 03:26Z) points `PYTHONPATH` at a checkout kept for it, `~/.cache/forecast-bot/checkout`, because a body's room is reaped some time after it molts. When main changes, refresh that checkout from the body's checkout: `git -C ~/.cache/forecast-bot/checkout fetch <checkout> loom/forecast-bot && git -C ~/.cache/forecast-bot/checkout reset --hard FETCH_HEAD`. A sense's output is news only when it changes, so a pending question wakes the body once. A 15-minute poll picks up a question at most 15 minutes after it opens, which leaves at least 2 h 45 min of its 3 hours. On 2026-12-13 a test sense run by the loom reached the API and fetched the bot testing area (exit 0).
 - **The round.** The woken body follows [ROUND.md](ROUND.md): prepare, one forecasting body per question in parallel, check, post, receipts.
 
 A slot that is missed shows up as a `missed` line, which wakes the body to report it. The watcher also flags its own failures (`error`), so a dead token or an API change does not go silent. One risk the watcher cannot fix: if the shared 5-hour Claude window is empty when a question arrives, no forecasting body can start.
@@ -34,7 +34,7 @@ A slot that is missed shows up as a `missed` line, which wakes the body to repor
 ### Question windows, measured 2026-12-13
 
 - **Fall 2026 (33121):** all 100 of the most recently opened closed or resolved questions were open for exactly 3.0 hours. They opened on the 3-hour marks, 00:00 to 21:00Z: 15:00 21 times, 09:00 13, 03:00 12, 00:00 11, 12:00 10, 06:00 9, 18:00 8, 21:00 7. Between 1 and 12 opened per day, over 27 days from 2026-11-16 to 2026-12-13. Query, anonymous: `GET /api/posts/?tournaments=33121&statuses=closed&statuses=resolved&limit=100&order_by=-open_time`, reading `question.open_time` and `question.scheduled_close_time`. Open questions of this tournament do not show to an anonymous reader.
-- **MiniBench:** the slug `minibench` points at the current round, a project of its own (33228: 60 questions, forecasts from 2026-12-14 00:00Z to 2026-12-16 23:11:45Z, read from `GET /api/projects/tournaments/minibench/`). Past rounds are unlisted projects. An anonymous reader sees none of the current round's posts and no past round, so the per-question windows of MiniBench could not be measured without a token. The project's own dates give the round's window: about 71 hours, all questions at once.
+- **MiniBench:** the slug `minibench` points at the current round, a project of its own (33228: 60 questions, forecasts from 2026-12-14 00:00Z to 2026-12-16 23:11:45Z, read from `GET /api/projects/tournaments/minibench/`). Past rounds are unlisted projects. An anonymous reader sees none of the current round's posts. Read with the token on 2026-12-14: MiniBench questions do not open all at once. Each is open 3 hours, and their open times are staggered through the round (q47319 01:29:34Z, q47320 02:15:00Z, q47321 02:47:41Z), so the round needs the watcher as much as Fall does. Those three had 477 to 607 forecasters each.
 
 ### The token
 
@@ -68,6 +68,6 @@ Read 2026-12-13 from the [resources page](https://www.metaculus.com/notebooks/38
 
 ## Known limits
 
-- `post` has never reached the live API with a token. Before a tournament, post one bot-testing-area question and read it back.
+- Comments go out private (`is_private: true`), as the rules expect until a question closes. The comments list hides them unless asked: `GET /api/comments/?author=316188&is_private=true` shows them, and without `author` set to your own id the endpoint answers 403.
 - Conditional questions are skipped. A group's subquestions each get their own comment on the group's post.
 - The API pages filter after paging and always offer a next page; fetch stops at the first empty page (seen 2026-12-13).
