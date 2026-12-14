@@ -175,10 +175,12 @@ class TestClosed(unittest.TestCase):
             self._run(held, "b-one-open", [now - timedelta(hours=1), now + timedelta(minutes=30)])
             self._run(held, "c-nothing-pending", [])
             (held / "d-no-questions").mkdir()
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 self.assertEqual(cli.main(["closed", str(held), "--move-to", str(runs)]), 0)
             self.assertEqual(sorted(p.name for p in runs.iterdir()), ["a-closed", "c-nothing-pending"])
+            self.assertIn("skipped", err.getvalue())
+            self.assertIn("d-no-questions", err.getvalue())
             self.assertEqual(sorted(p.name for p in held.iterdir()), ["b-one-open", "d-no-questions"])
             self.assertIn("a-closed", out.getvalue())
 
@@ -199,3 +201,26 @@ class TestClosed(unittest.TestCase):
             with contextlib.redirect_stdout(out):
                 self.assertEqual(cli.main(["closed", str(Path(tmp) / "none")]), 0)
             self.assertEqual(out.getvalue(), "")
+
+    def test_unparsable_close_time_is_skipped_aloud(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            held = Path(tmp) / "held"
+            (held / "x").mkdir(parents=True)
+            (held / "x" / "questions.json").write_text(json.dumps(
+                {"questions": [{"question_id": 1, "scheduled_close_time": "14 December"}]}))
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                self.assertEqual(cli.main(["closed", str(held), "--move-to", str(Path(tmp) / "runs")]), 0)
+            self.assertTrue((held / "x").is_dir())
+            self.assertIn("skipped", err.getvalue())
+
+    def test_fractional_seconds_close(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            held, runs = Path(tmp) / "held", Path(tmp) / "runs"
+            (held / "f").mkdir(parents=True)
+            (held / "f" / "questions.json").write_text(json.dumps(
+                {"questions": [{"question_id": 1, "scheduled_close_time": "2026-12-14T10:00:00.123Z"},
+                               {"question_id": 2, "scheduled_close_time": "2026-12-14T09:00:00"}]}))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.main(["closed", str(held), "--move-to", str(runs)]), 0)
+            self.assertTrue((runs / "f").is_dir())
