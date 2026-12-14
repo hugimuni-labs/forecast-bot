@@ -6,6 +6,7 @@ Paths: `R` is this repository's root. The token comes from `METACULUS_TOKEN` or 
 
 ## Steps
 
+0. **Fuel.** Read the Claude week gauge (`brnrd runtime body`). If it is under 15% with more than a day to its reset, drop `minibench` from step 1 and forecast Fall only. The season must not empty the shared week the household's other work runs on. MiniBench pays about 10 dollars a round at our size; its value is the score. Measured 2026-12-14: one question costs 52k to 58k tokens.
 1. **Prepare.** From `R`, with `D=runs/$(date -u +%Y-%m-%dT%H%MZ)`:
    `python3 -m forecastbot prepare minibench fall-futureeval-2026 --dir $D --limit 12`
    It writes `$D/questions.json` and one brief per pending question to `$D/briefs/`. It skips questions this account already forecast and questions closing within 20 minutes. If it prints `nothing pending`, go to step 5.
