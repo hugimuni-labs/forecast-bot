@@ -1,0 +1,2 @@
+OK   q47329 numeric: Forecast: 10%: 7.36 m, 50%: 7.85 m, 90%: 8.31 m
+1 ok, 0 with errors, 0 open questions without a forecast
