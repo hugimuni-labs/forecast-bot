@@ -1,0 +1,20 @@
+# Round: what a woken body does
+
+A body is woken when the watcher (`forecastbot pending`, run by a loom sense) prints a `pending`, `missed` or `error` line. It runs one round and parks again. No person reads or changes a forecast. Nobody changes METHOD.md after seeing a forecast on an open question.
+
+Paths: `R` is this repository's root. The token comes from `METACULUS_TOKEN` or the file `METACULUS_TOKEN_FILE` names. A call that reaches Metaculus from a walled shell starts with its network mark.
+
+## Steps
+
+1. **Prepare.** From `R`, with `D=runs/$(date -u +%Y-%m-%dT%H%MZ)`:
+   `python3 -m forecastbot prepare minibench fall-futureeval-2026 --dir $D --limit 12`
+   It writes `$D/questions.json` and one brief per pending question to `$D/briefs/`. It skips questions this account already forecast and questions closing within 20 minutes. If it prints `nothing pending`, go to step 5.
+2. **Forecast.** Start one forecasting body per brief, all at once and in parallel, each with this brief:
+   > You are a forecaster. Read `R/METHOD.md` whole and follow it. Your question: `R/$D/briefs/q<ID>.md`. Research with your web tools (about 10 to 15 lookups). Write one JSON entry to `R/$D/entries/q<ID>.json` and nothing else. Run `python3 -m forecastbot check $D/questions.json $D/entries/q<ID>.json` from `R` until it prints OK. Do not post or send anything. Report the forecast and the start and end time.
+3. **Check.** `python3 -m forecastbot check $D/questions.json $D/entries > $D/check.txt`. An entry that is refused gets one retry by a body told the error. Questions left without an entry are named in step 4's output.
+4. **Post.** `python3 -m forecastbot post $D/questions.json $D/entries --receipts $D/receipts.jsonl`. The command refuses questions closing within 5 minutes, skips anything already forecast, and writes one receipt line per question.
+5. **Record.** Commit `$D`, which holds the questions, briefs, entries, check output and receipts, and publish. Write to the inbox only about what needs a person: an `error` line, a `missed` line, or a failed post, each with its receipt line. A round that posted needs no letter; its receipts are the record. Park again on the watcher.
+
+## Time
+
+Measured: five dry-run bodies working in parallel took 2.5 to 4.1 minutes each, and `prepare` takes seconds. Estimated from those numbers, with the boot, check and post included: five questions take about 7 minutes end to end. Twelve take about 10 to 12 minutes if all run at once, and about 15 minutes in two batches of six. A Fall question is open for 3 hours.

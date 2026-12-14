@@ -1,0 +1,11 @@
+{
+  "question_id": 43326,
+  "percentiles": {
+    "5": "2027-05-25",
+    "25": "2028-02-01",
+    "50": "2029-03-01",
+    "75": "2031-06-01",
+    "95": "2036-01-01"
+  },
+  "comment": "What resolves it: the first date on which at least 3/4 of Ukraine's unoccupied oblasts have no martial law anywhere in them. Martial law has covered the whole country since 24 February 2022, so nothing has resolved it yet. The real question is whether it ends in most of the country between now (13 December 2026) and 28 May 2027. If not, it resolves above the range.\n\nBase rate: the Rada has extended nationwide martial law 21 times in a row, always by 90 days, and has never lifted it for any region. The latest vote, on 26 October 2026 (293 votes; sud.ua and Ukrainska Pravda, 26 October 2026), runs it to 29 January 2027. That leaves two expiry dates inside the window: 29 January 2027, and about 29 April 2027 if January brings the usual 90-day extension. Martial law can also be ended early by decree.\n\nNews: the talks are active but have not produced a settlement. Al Jazeera (12 December 2026) reports that holiday truces were agreed for 31 December to 2 January and 6 to 8 January, along with a 3,404-person prisoner swap. Territory is unresolved: Putin still names the rest of Donetsk and all of Zaporizhzhia as aims. On 5 November 2026, Polymarket priced a ceasefire by 31 March 2027 at 17.5% and by end-2027 at about 44% (Rio Times, 5 November 2026). A ceasefire is not the same as lifting martial law. Zelensky has tied lifting it to security guarantees (Ukrainska Pravda, 29 December 2025). Lifting also ends mobilisation and the exit ban, which Kyiv is reluctant to give up quickly.\n\nEstimate: about 20% for a real ceasefire by late March, times roughly 25% that Kyiv then lets martial law lapse in most regions by late May, for example to clear the way for elections a peace deal requires. Adding a sliver for regional lifting without a deal gives about 5 to 6% inside the window.\n\nMain uncertainty: whether a US-brokered deal makes quick elections, and so quick lifting, a condition.\n\nFinal forecast: about 94% that the question resolves above 28 May 2027. Beyond the range, the median is early 2029."
+}
