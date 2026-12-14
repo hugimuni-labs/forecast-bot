@@ -1,0 +1,24 @@
+{
+ "question_id": 47327,
+ "percentiles": {
+  "1": 0.02521,
+  "5": 0.02731,
+  "10": 0.02828,
+  "25": 0.02973,
+  "50": 0.0311,
+  "75": 0.03257,
+  "90": 0.0343,
+  "95": 0.03559,
+  "99": 0.03875
+ },
+ "first_guess": {
+  "percentiles": {
+   "5": 0.0262,
+   "25": 0.0291,
+   "50": 0.0307,
+   "75": 0.0323,
+   "95": 0.0355
+  }
+ },
+ "comment": "Resolves to Deribit's ETH delivery price divided by its BTC delivery price for 2026-12-25 (08:00 UTC settlement), per public/get_delivery_prices. Today is 14 Dec; about 11.1 days remain.\n\nCurrent state (Deribit API, read 14 Dec ~05:08Z): delivery prices on 13 Dec were ETH 1,492.61 / BTC 48,575.61 = 0.03073 (12 Dec also 0.03073). Live index ETH 1,473.85 / BTC 47,300.9 = 0.03116; the 25DEC26 futures marks (ETH 1,473.75, BTC 47,302.26) give a forward ratio of 0.03116, so the market centre is about 0.0311. I put the median there with no drift.\n\nWidth: from Deribit's daily delivery prices for 4 Nov to 13 Dec, the log ratio's daily standard deviation is 1.9% over the whole window (36% annualised) but 2.7% over the last 14 days, which include the 3 to 4 Dec jump from 0.0281 to 0.0304. Overlapping 12-day changes in that window ran from -6% to +12%. ATM implied vols on the 25 Dec options are about 64% for ETH and 62% for BTC; with an ETH-BTC correlation of 0.8 to 0.9 that implies a ratio vol of roughly 28 to 40%. I use about 45% annualised (one sd near 8% to expiry), with fatter tails because the market is still stressed after the 3 to 7 Dec crash.\n\nNews: BitcoinWorld (4 Dec, citing U.Today and Tom Lee) put ETH's relative strength in the selloff down to post-quantum worries weighing more on BTC than on ETH, whose roadmap includes quantum-resistant signatures. That theme could cut either way: more headlines would lift the ratio, a BTC relief rally would lower it. I found no scheduled ETH- or BTC-specific catalyst before 25 Dec, and no market on the same terms.\n\nForecast: median 0.0311, 25 to 75% range 0.0297 to 0.0326, 5 to 95% range 0.0273 to 0.0356."
+}

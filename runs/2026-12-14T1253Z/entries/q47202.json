@@ -1,0 +1,32 @@
+{
+ "question_id": 47202,
+ "pmf": {
+  "0": 0.21,
+  "1": 0.31,
+  "2": 0.23,
+  "3": 0.13,
+  "4": 0.068,
+  "5": 0.032,
+  "6": 0.012,
+  "7": 0.005,
+  "8": 0.002,
+  "9": 0.0005,
+  "10": 0.0005
+ },
+ "first_guess": {
+  "pmf": {
+   "0": 0.45,
+   "1": 0.2,
+   "2": 0.15,
+   "3": 0.1,
+   "4": 0.05,
+   "5": 0.03,
+   "6": 0.01,
+   "7": 0.005,
+   "8": 0.003,
+   "9": 0.001,
+   "10": 0.001
+  }
+ },
+ "comment": "Resolves on the count of days, Dec 22-31 2026, with at least 0.01 in of precipitation in the Iowa Environmental Mesonet daily record for AZC (Colorado City, AZ ASOS); trace, 0.00 and missing count as dry. Does the station report rain at all? Yes: the IEM daily API shows rain days all year in 2026 (Oct 11, Nov 7, Dec 2-4 so far), with dry days as null. Temperatures are present through Dec 14. Base rate: the same window at AZC had 4 wet days in 2025, 0 in 2024, 5 in 2022, 6 in 2021 and 0 in 2020. December 2023 is missing entirely, which would resolve 0. Wet days cluster in storms, so the spread is wide; for a 10-day window in this region, typical climatology is roughly 1-1.5 wet days. Forecast: the CPC 6-10 and 8-14 day outlooks issued Dec 13 favour above-normal precipitation for Arizona and Utah as a deep trough moves into the West around Dec 19-27. The CPC week 3-4 outlook (Dec 26-Jan 8) leans wet across the southern tier. Point ensembles from Open-Meteo for the airport: on Dec 22, 42 of 50 ECMWF members and 20 of 30 GEFS members show at least 0.01 in. Dec 23-27 is mostly dry in both. GEFS has 10-11 of 30 members wet on Dec 28-29. I cut the model wet-day odds for drizzle bias, for the storm possibly falling mostly on Dec 21, and for ASOS undercatch of snow at about 4,900 ft. My model: about a 60% chance that Dec 22 is wet, small odds on Dec 23-27, and climatology-plus for Dec 28-31. I add about 4% for a station outage (missing days resolve as dry). Main uncertainties: timing of the Dec 21-22 trough, and whether a late-month storm hits. Mean is about 1.7 days; the mode is 1."
+}

@@ -1,0 +1,24 @@
+{
+ "question_id": 47321,
+ "percentiles": {
+  "1": 72,
+  "5": 76,
+  "10": 78,
+  "25": 83,
+  "50": 89,
+  "75": 96,
+  "90": 104,
+  "95": 111,
+  "99": 122
+ },
+ "first_guess": {
+  "percentiles": {
+   "5": 78,
+   "25": 88,
+   "50": 95,
+   "75": 103,
+   "95": 116
+  }
+ },
+ "comment": "Resolves to the SWE Basin Index printed for 'Colorado River Basin Above Lake Powell' in the NRCS Upper Colorado update report dated Dec 25, 2026 (start-of-day SNOTEL data, so snow through Dec 24 counts). Current state: the NRCS report for Dec 13 prints 95% (Dec 11 98%, Dec 5 105%), with WY precipitation at 161% of median; north is low (Upper Colorado Headwaters 64%, Yampa/White 65%), south high (San Juan, Animas 142%). Base rate: the NRCS basin-plot CSV for the Upper Colorado Region gives a 1991-2020 median of 4.23 in on Dec 13 and 5.64 in on Dec 25, so the median grows about 1.42 in (33%) in these 12 days. The WY2027 value is 4.00 in (94.6%, matching the printed 95%); the CSV's Dec 25, 2025 ratio (63%) also matches that day's printed index. Gains from Dec 13 to Dec 25 over 2000-2026 ranged from 0.14 to 4.2 in, median 1.17. Adding each year's gain to today's pack gives a Dec 25 index of 73 to 145, median 92, 25-75% range 84 to 104. Weather: the NWS Grand Junction discussion (Dec 13) has light, low-density snow Sunday night (up to 4 in, northern mountains), a moisture-limited shortwave Tue-Wed, then warming to above normal by the weekend. NWS Salt Lake City has 'moderate to high confidence' in a deeper, colder storm reaching the eastern Great Basin around Dec 20-21. OpenSnow (Dec 13) expects moderate accumulations in Colorado around Dec 22. The CPC outlooks issued Dec 13 favour above-normal precipitation for Colorado and Utah for Dec 19-23 and Dec 21-27. So the first week should fall short of the median's growth, and the index likely drops to about 82% by Dec 21. The Dec 21-24 storm then decides it. I expect a 12-day gain near 1.0 in (10-90%: 0.4 to 1.9 in), which gives a median near 89. Main uncertainty: how much water the late storm carries, since cold storms are light, and whether it reaches the northern sub-basins, which weigh heavily. Allow 1 to 2 points for station-set and rounding differences. Forecast: median 89, 5-95% from 76 to 111."
+}

@@ -1,0 +1,2 @@
+OK   q47330 numeric: Forecast: 10%: 763.9 $bn, 50%: 824.2 $bn, 90%: 884.2 $bn
+1 ok, 0 with errors, 0 open questions without a forecast

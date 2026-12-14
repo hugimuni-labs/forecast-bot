@@ -1,0 +1,108 @@
+{
+ "fetched_at": "2026-12-14T04:09:37Z",
+ "tournament": [
+  "minibench",
+  "fall-futureeval-2026"
+ ],
+ "authenticated": true,
+ "skipped": [
+  "post 45615: no question in post",
+  "q47319: closes in 20 min, too soon"
+ ],
+ "questions": [
+  {
+   "question_id": 47323,
+   "post_id": 47072,
+   "url": "https://www.metaculus.com/questions/47072/",
+   "type": "numeric",
+   "title": "What will Deribit's ETH-USD delivery price be on 25 December 2026?",
+   "group_label": null,
+   "description": "Deribit (now \"Deribit by Coinbase\") is the largest venue for crypto options, and its ETH options are European-style, cash-settled contracts that all expire at 08:00 UTC. 25 December 2026 is the last Friday of Q4 2026, so it is the December quarterly expiry — the largest ETH expiry of the quarter. Per the TrueHold expiry calendar (https://www.truehold.xyz/calendar/options-expiry), the 25 December 2026 quarterly carries roughly $1.09bn of ETH open interest (alongside about $9.0bn in BTC, whose max pain sits near $65,000). Reporting in early December put the ETH put/call open-interest ratio for this expiry at 0.44, with the largest ETH call strike at $3,200 — more than double spot at the time — implying heavy positioning for a downside or range-bound outcome.\n\nEthereum itself is deep in a bear market. As of 11 December 2026 ETH trades near $1,455, down about 55% over twelve months, roughly 30% below its 200-day moving average of $2,065, and 57% below its 52-week high of $3,397.90; the 52-week low of $1,245.52 was set in early December during a \"quantum-fear\" selloff. 30-day realised volatility is about 79% annualised. The macro backdrop is hawkish: the Fed delivered a 25bp hike to 4.00%–4.25% with further hikes projected for 2027, though spot ETH ETF inflows have resumed.\n\nDeribit's own daily 08:00 UTC ETH delivery prices trace the slide: 2047.69 on 12 Nov, 1937.81 on 13 Nov, 1801.21 on 19 Nov, 1745.06 on 20 Nov, 1699.36 on 1 Dec, 1575.31 on 3 Dec, 1547.55 on 4 Dec, 1487.77 on 7 Dec, 1438.98 on 8 Dec, 1437.62 on 9 Dec, 1482.83 on 10 Dec and 1437.51 on 11 Dec 2026 — a decline of about 30% in a month. Because crypto trades continuously, the Christmas Day holiday does not interrupt price discovery, and the 25 December settlement value will be published on Deribit's public data feed shortly after 08:00 UTC that day.\n\n`{\"format\": \"llm_question\", \"info\": {\"sdk_version\": \"0.9.0\", \"rating\": {\"quality\": 3, \"ambiguity\": 4, \"resolvability\": 4, \"passes\": true}}}`",
+   "resolution_criteria": "This question resolves to the ETH-USD delivery price that Deribit publishes for 25 December 2026 — i.e. the record in the `data` array of https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=eth_usd&count=30 whose `date` field equals `2026-12-25`; the answer is that record's `delivery_price`. This is the 08:00 UTC index settlement value used for every Deribit ETH option and future expiring on 25 December 2026, including the ETH-25DEC26 quarterly contracts, and Deribit computes it as the time-weighted average of its ETH index between 07:30 and 08:00 UTC on that date. Values are in US dollars per ETH — for example, a published `delivery_price` of 1437.51 resolves as 1437.51. If the Deribit endpoint is unavailable, the value as reported by Deribit's official settlement records or [credible sources](https://www.metaculus.com/faq/#definitions) is used.",
+   "fine_print": "",
+   "unit": "$",
+   "options": null,
+   "all_options_ever": null,
+   "scaling": {
+    "range_min": 600,
+    "range_max": 2500,
+    "nominal_min": 600,
+    "nominal_max": 2500,
+    "zero_point": null,
+    "open_lower_bound": true,
+    "open_upper_bound": true,
+    "inbound_outcome_count": 200
+   },
+   "open_time": "2026-12-14T03:56:26Z",
+   "scheduled_close_time": "2026-12-14T06:56:26Z",
+   "scheduled_resolve_time": "2026-12-25T09:00:00Z",
+   "nr_forecasters": 236,
+   "status": "open",
+   "my_forecast_start_time": null,
+   "tournament": "minibench"
+  },
+  {
+   "question_id": 47324,
+   "post_id": 47073,
+   "url": "https://www.metaculus.com/questions/47073/",
+   "type": "discrete",
+   "title": "How many HPAI cases in poultry and other captive birds will England have confirmed in the 2026-27 season by 24 December 2026?",
+   "group_label": null,
+   "description": "Highly pathogenic avian influenza (HPAI) H5N1 of clade 2.3.4.4b has circulated in European poultry and wild birds since 2020-21, and the UK's 2026-27 HPAI season began on 1 October 2026. The 2025-26 season was the UK's largest H5N1 season since 2022-23 (100 HPAI cases in the UK; 95 infected premises in Great Britain), but the current season is running well below that pace: BFREPA reported on 7 December 2026 that this is Europe's slowest season since 2020, with UK cases at roughly a third of last year's level.\n\nAs of 11 December 2026, the Defra/APHA situation page reports 27 confirmed HPAI cases in the UK in 2026-27: England 23 (all H5N1, none H5N5), Scotland 3 (2 H5N1 and 1 H5N5, in backyard poultry), Wales 0 and Northern Ireland 1. England's count has climbed steadily: 9 H5N1 cases were confirmed between 19 October and 18 November 2026, 19 by 8 December, 21 by 9 December (including an H5N1 case in other captive birds near Little Waltham, Chelmsford, Essex) and 23 by 11 December (a fifth premises near Driffield, East Riding of Yorkshire, plus a premises near Billinghay, Lincolnshire). Confirmations are concentrated in clusters — five premises near Driffield and two near Northallerton, North Yorkshire — which typically generate further linked confirmations as protection and surveillance zones are tested. In the three days to 11 December alone, four England cases were announced, so the recent pace has been roughly three to four cases per week.\n\nControl measures are extensive. An England-wide Avian Influenza Prevention Zone with mandatory biosecurity has been in force since 11 November 2026, extended to include mandatory housing of kept birds from 00:01 on 13 November 2026 (https://www.gov.uk/government/news/national-housing-order-declared-to-protect-birds-from-avian-influenza); Wales imposed housing on 23 November and Northern Ireland on 19 November. Defra's risk assessment rates the risk of HPAI H5 in wild birds in Great Britain as \"very high\", and the risk of incursion into poultry as \"high\" where biosecurity is suboptimal or poor and \"medium\" where stringent biosecurity is consistently applied. H5N5 detections have again increased in northern Europe (EFSA/ECDC/EURL avian influenza overview, 8 December 2026, https://efsa.europa.eu/en/efsajournal/pub/11461), and Great Britain has recorded H5N5 in wild birds (4 of 20 H5 wild-bird detections between 1 October and 9 November 2026) and in one Scottish backyard flock, but not yet in England.\n\nBecause the England total on the situation page rises whenever a new infected premises is confirmed, how many cases England will have confirmed by 24 December 2026 is genuinely open, depending on how many further linked and unrelated cases APHA confirms in the run-up to Christmas and how quickly each is published.\n\n`{\"format\": \"llm_question\", \"info\": {\"sdk_version\": \"0.9.0\", \"rating\": {\"quality\": 3, \"ambiguity\": 3, \"resolvability\": 4, \"passes\": true}}}`",
+   "resolution_criteria": "This question resolves to the number of confirmed cases of highly pathogenic avian influenza (HPAI) in poultry or other captive birds in England announced in the 2026 to 2027 season (which began on 1 October 2026) on or before 24 December 2026, as published by Defra and APHA. In practice this is the England row, \"Total\" column, of the table headed \"2026 to 2027: summary of confirmed cases in the UK\" on the GOV.UK page https://www.gov.uk/guidance/bird-flu-avian-influenza-latest-situation-in-england — for example, that value was 23 on 11 December 2026, which would resolve as 23. Where the table's England Total differs from the cumulative number of England cases announced on or before 24 December 2026 (for instance because a case was withdrawn or reclassified after announcement, or because the table has since been updated with cases announced later), the cumulative announced count governs. The dated entries in the page's \"Show all updates\" log (and the \"Published\" date on each linked individual case page) establish each case's announcement date: an announcement dated 24 December 2026 (UK time) counts, while one dated 25 December 2026 or later does not.",
+   "fine_print": "Only cases in England count; cases confirmed in Scotland, Wales or Northern Ireland do not. If the GOV.UK page or its summary table is unavailable or no longer published, the count will be determined from [credible sources](https://www.metaculus.com/faq/#definitions) reporting Defra/APHA confirmations in England.",
+   "unit": "cases",
+   "options": null,
+   "all_options_ever": null,
+   "scaling": {
+    "range_min": 22.5,
+    "range_max": 44.5,
+    "nominal_min": 23,
+    "nominal_max": 44,
+    "zero_point": null,
+    "open_lower_bound": true,
+    "open_upper_bound": true,
+    "inbound_outcome_count": 22
+   },
+   "open_time": "2026-12-14T03:57:57Z",
+   "scheduled_close_time": "2026-12-14T06:57:57Z",
+   "scheduled_resolve_time": "2026-12-24T23:59:00Z",
+   "nr_forecasters": 212,
+   "status": "open",
+   "my_forecast_start_time": null,
+   "tournament": "minibench"
+  },
+  {
+   "question_id": 47325,
+   "post_id": 47074,
+   "url": "https://www.metaculus.com/questions/47074/",
+   "type": "multiple_choice",
+   "title": "What volcano alert level will USGS HVO list for Kīlauea in the daily update issued on December 25, 2026?",
+   "group_label": null,
+   "description": "Kīlauea (VNUM #332010), on the Island of Hawaiʻi, has been erupting episodically inside Halemaʻumaʻu crater at its summit since December 23, 2024. Activity alternates between short lava-fountaining \"episodes\" — generally a few hours to under 12 hours, with fountains of roughly 150–300 m — and pauses of two or more weeks during which the summit re-inflates.\n\nThe most recent episodes: episode 55 began October 17, 2026 (~6 hours, fountains ~220 m, ~7 million m³); episode 56 began November 5, 2026 (~6 hours); episode 57 began November 23, 2026 at 12:15 a.m. HST and ended at 6:00 a.m. HST after 5.8 hours of fountaining (~200 m). That implies gaps of roughly 19 days (55→56) and 18 days (56→57) between successive episodes in late 2026.\n\nHVO's alert-level practice during this eruption: it raises Kīlauea to WATCH/ORANGE when precursory overflows begin and fountaining is expected or underway, and lowers it back to ADVISORY/YELLOW within hours to about a day after each episode ends (e.g. back to ADVISORY/YELLOW on November 6 and November 23, 2026). It has not used WARNING/RED during the 2026 episodes, because fountaining has been confined to the closed summit caldera with limited hazards; NORMAL/GREEN has not been used since the eruption began. The four levels are defined on the USGS alert-level page: https://www.usgs.gov/programs/VHP/alert-level-system.\n\nStatus as of the most recent available update (Thursday, December 10, 2026, 10:01 a.m. HST / 20:01 UTC): alert level WATCH, aviation color code ORANGE. Precursory activity for episode 58 began on December 8, 2026, with intermittent overflows from the southwest vent, and HVO forecast episode 58 to occur between December 10 and 12, 2026. Whether episode 58 is still underway, already over, or whether episode 59 is imminent on December 25 is therefore unknown when this question opens; extrapolating the ~17–19 day spacing and HVO's habit of raising the level a few days before fountaining puts the next precursory window somewhere in the December 24–30 range.\n\nHVO publishes a \"HAWAIIAN VOLCANO OBSERVATORY DAILY UPDATE\" for Kīlauea on every calendar day, including weekends, typically between about 8 and 10 a.m. HST (18:00–20:00 UTC); the \"Current Volcano Alert Level\" and \"Current Aviation Color Code\" appear in a fixed header block near the top of each update, and all updates are archived at the resolution URL. The level in force can also change between daily updates through separate HANS notices (as on December 8, 2026, when WATCH/ORANGE was posted at 1:43 p.m. HST), so the December 25 update header is effectively a snapshot of the level around mid-morning HST that day.\n\n`{\"format\": \"llm_question\", \"info\": {\"sdk_version\": \"0.9.0\", \"rating\": {\"quality\": 3, \"ambiguity\": 4, \"resolvability\": 4, \"passes\": true}}}`",
+   "resolution_criteria": "This question resolves to the \"Current Volcano Alert Level\" stated in the header of the USGS Hawaiian Volcano Observatory's Kīlauea daily update dated December 25, 2026 (Hawaii Standard Time), archived at https://www.usgs.gov/volcanoes/kilauea/volcano-updates (the newest notice is also displayed at https://volcanoes.usgs.gov/hans-public/volcano/hi3). If more than one Kīlauea daily update is dated December 25, 2026, the first one issued that HST day governs. The answer is whichever one of NORMAL, ADVISORY, WATCH or WARNING that header names. If no Kīlauea daily update is issued on December 25, 2026, the most recent Kīlauea daily update issued before December 26, 2026 (HST) is used instead. If neither USGS page is available, [credible sources](https://www.metaculus.com/faq/#definitions) will be used.",
+   "fine_print": "Only the volcano alert level counts; the accompanying aviation color code is disregarded. If the header value conflicts with anything elsewhere in the same update, the header value governs.",
+   "unit": "",
+   "options": [
+    "NORMAL",
+    "ADVISORY",
+    "WATCH",
+    "WARNING"
+   ],
+   "all_options_ever": [
+    "NORMAL",
+    "ADVISORY",
+    "WATCH",
+    "WARNING"
+   ],
+   "scaling": null,
+   "open_time": "2026-12-14T04:04:12Z",
+   "scheduled_close_time": "2026-12-14T07:04:12Z",
+   "scheduled_resolve_time": "2026-12-25T22:00:00Z",
+   "nr_forecasters": 57,
+   "status": "open",
+   "my_forecast_start_time": null,
+   "tournament": "minibench"
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+OK   q47326 multiple_choice: Forecast: Gemini 4 Carbon (Google, any reasoning level) 83.0%, Gemini 4 Argon (Google, any reasoning level) 6.0%, Any Anthropic (Claude) model 3.0%, Any other Google model 2.5%, Gemini 4 Neon (Google, any reasoning level) 2.0%, Any OpenAI (GPT) model 1.3%, Any Meta (Muse) model 1.2%, Any other model not listed above 1.0%
+1 ok, 0 with errors, 0 open questions without a forecast

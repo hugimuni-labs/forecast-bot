@@ -1,0 +1,24 @@
+{
+ "question_id": 47323,
+ "percentiles": {
+  "1": 960,
+  "5": 1165,
+  "10": 1255,
+  "25": 1370,
+  "50": 1475,
+  "75": 1580,
+  "90": 1690,
+  "95": 1770,
+  "99": 1950
+ },
+ "first_guess": {
+  "percentiles": {
+   "5": 1130,
+   "25": 1330,
+   "50": 1450,
+   "75": 1580,
+   "95": 1830
+  }
+ },
+ "comment": "Resolves to Deribit's eth_usd delivery_price for 2026-12-25 (30-minute TWAP of its ETH index, 07:30-08:00 UTC), about 11.2 days after this forecast. Starting point: Deribit's index read 1472.17 at 04:10Z on 14 Dec and the ETH-25DEC26 future 1472.25. The recent daily 08:00 delivery prices (Deribit API) were 1395.16 (6 Dec), 1437.51 (11 Dec), 1459.85 (12 Dec) and 1492.61 (13 Dec), after a slide from 2047.69 on 12 Nov. The width comes from two sources. (1) Deribit's ETH-25DEC26 option smile at 04:10Z: ATM (1500) mark IV 63.8%, 1400 at 70.1%, 1250 at 85.5%, 1200 put at 91.9%, 1000 at 122.7%, 1800 call at 68.8%. Turning that smile into a risk-neutral distribution gives roughly 5% about 1177, 25% 1382, median 1490, 75% 1581 and 95% 1742, with a steep put skew (about a 6% chance below 1200). (2) Realised volatility from the last 100 Deribit delivery prices: 66% annualised over 30 days and 73% over 14 days, against 53% over 100 days. That is above the 64% ATM implied volatility, so I widened both tails beyond the option-implied distribution, the upside more because the market has made sharp short-covering bounces (+6.6% on 7 Dec). News: the early-December selloff on quantum-computing fears (3-5 Dec, more than $5.6bn liquidated) and the 9 Dec Fed hike to 4.00-4.25% have passed. Sentiment is in extreme fear. In the window the US calendar has PPI and retail sales (15-16 Dec) and November PCE with Q3 GDP (23 Dec), but no FOMC meeting. I found no Polymarket or Kalshi market on the same terms; the listed Deribit options settle on this exact number and are the best market reference. I put the median near spot at 1475 and do not bet on the downtrend continuing, since the momentum of 11-day crypto returns is weak. Forecast: 1% 960, 5% 1165, 10% 1255, 25% 1370, 50% 1475, 75% 1580, 90% 1690, 95% 1770, 99% 1950. The main uncertainty is another leg of liquidations below the December low near 1245, or a year-end relief rally."
+}

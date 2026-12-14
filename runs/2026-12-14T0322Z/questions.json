@@ -1,0 +1,106 @@
+{
+ "fetched_at": "2026-12-14T03:22:43Z",
+ "tournament": [
+  "minibench",
+  "fall-futureeval-2026"
+ ],
+ "authenticated": true,
+ "skipped": [
+  "post 45615: no question in post"
+ ],
+ "questions": [
+  {
+   "question_id": 47319,
+   "post_id": 47068,
+   "url": "https://www.metaculus.com/questions/47068/",
+   "type": "discrete",
+   "title": "What will be the highest temperature reported at Tocumen Airport (MPTO), Panama City, in METAR/SPECI observations from 05:00 to 23:59 UTC on 24 December 2026?",
+   "group_label": null,
+   "description": "Tocumen International Airport (ICAO: MPTO; WMO index 78792) is the main airport serving Panama City, Panama, located at 09°03'N 079°22'W at an elevation of about 45 m on the Pacific lowlands east of the city. It issues routine METAR observations (typically hourly, plus SPECI specials), which report air temperature in whole degrees Celsius. Separately, the national meteorological service (IMHPA) and the civil aviation authority (AAC) publish 0.1 °C daily summaries for the same station.\n\nClimatology: December is Panama's transition month toward the dry season. At Tocumen, December daily maxima average roughly 30–31 °C, and most days peak between about 28.5 °C and 33.5 °C, with the maximum almost always occurring between 13:00 and 15:00 local time (18:00–20:00 UTC). Afternoon convective cloud and showers are the main suppressor of the daily maximum, so drier, clearer afternoons run hotter.\n\nStatus quo (11 December 2026): December 2026 is running warm at Tocumen. IMHPA's daily table for the station shows a month-to-date mean maximum of about 31.6 °C and a highest value of 33.4 °C, while AAC's 24-hour summaries show 33.3 °C on 8 December and 33.5 °C on 9 December 2026. In METAR reports, the highest temperature so far this month is 34 °C (9 December, 18:00 UTC) — METAR temperatures are rounded to whole degrees, which is why an official maximum of 33.5 °C appears as 34 °C. Rainfall is below the seasonal pace: roughly 56 mm through 10 December against a December norm above 100 mm.\n\nOutlook: IMHPA has warned that El Niño conditions are steering Panama toward a dry season with rainfall deficits of up to 90% and heat-index values reaching 43–44 °C, and notes that December's declining number of rain days on the Pacific slope usually coincides with rising afternoon maxima. To forecast, weigh day-ahead numerical guidance for 24 December (e.g. GFS, ECMWF, ICON), the likelihood and timing of convective cloud and shower activity over the airport, and the ongoing warm anomaly against the December baseline.\n\nResolution notes: Because this question resolves within 24 December 2026 UTC, the measurement window ends at 23:59 UTC, i.e. 18:59 local time. Tocumen's peak normally occurs well before then, so the window captures the afternoon maximum. Only temperatures actually reported in METAR/SPECI bodies count, so the resolved value can sit up to about 0.5 °C below the official 0.1 °C daily maximum. The Ogimet archive used for resolution lists the raw reports for any station and date and can be checked in under two minutes.\n\n`{\"format\": \"llm_question\", \"info\": {\"sdk_version\": \"0.9.0\", \"rating\": {\"quality\": 3, \"ambiguity\": 3, \"resolvability\": 4, \"passes\": true}}}`",
+   "resolution_criteria": "This question resolves to the highest air temperature reported in any METAR or SPECI observation for Tocumen International Airport (station MPTO) with a timestamp from 05:00 UTC through 23:59 UTC on 24 December 2026, as listed on the Ogimet archive page for MPTO and that date: https://www.ogimet.com/display_metars2.php?lang=en&lugar=MPTO&tipo=SA&ord=REV&nil=SI&fmt=txt&ano=2026&mes=12&day=24&hora=00&anof=2026&mesf=12&dayf=24&horaf=23&minf=59&send=send. The value is read from the temperature/dew-point group in the report body (for example, a report containing \"32/25\" reports a temperature of 32 °C, which resolves as 32). If that page is unavailable or lists no reports for the window, the same METAR/SPECI records from another archived source (such as the Iowa Environmental Mesonet) are used instead. If no archived METAR or SPECI reports exist for that window, the question is annulled.",
+   "fine_print": "",
+   "unit": "°C",
+   "options": null,
+   "all_options_ever": null,
+   "scaling": {
+    "range_min": 27.5,
+    "range_max": 35.5,
+    "nominal_min": 28,
+    "nominal_max": 35,
+    "zero_point": null,
+    "open_lower_bound": true,
+    "open_upper_bound": true,
+    "inbound_outcome_count": 8
+   },
+   "open_time": "2026-12-14T01:29:34Z",
+   "scheduled_close_time": "2026-12-14T04:29:34Z",
+   "scheduled_resolve_time": "2026-12-24T23:59:00Z",
+   "nr_forecasters": 607,
+   "status": "open",
+   "my_forecast_start_time": null,
+   "tournament": "minibench"
+  },
+  {
+   "question_id": 47320,
+   "post_id": 47069,
+   "url": "https://www.metaculus.com/questions/47069/",
+   "type": "numeric",
+   "title": "How many combined total yards will the Packers and Bears gain in their Christmas Day game on December 25, 2026?",
+   "group_label": null,
+   "description": "Green Bay (7-5) visits Chicago (10-2) on Friday, December 25, 2026, at Soldier Field in Chicago (kickoff 1:00 p.m. ET / 12:00 p.m. CT), the first of three NFL games on Netflix's Christmas Day slate and a Week 16 NFC North rematch. Chicago leads the division, with Detroit and Minnesota close behind.\n\nChicago's offense averages 377.8 total yards per game (4th in the NFL), 239.5 passing yards (9th) and 138.2 rushing yards (4th), scores 27.3 points per game (6th), and leads the league in time of possession at 33:13. Chicago's defense allows 324.9 yards per game (216.6 passing, 108.3 rushing) and 20.1 points (7th).\n\nGreen Bay's offense averages 334.2 total yards per game (14th) and 22.7 points (17th), with a +5 turnover differential (7th); its defense allows 327.7 yards per game (194.6 passing, 133.1 rushing) and 22.3 points. The Packers rank 30th in time of possession (27:54), and Chicago's ball-control style shortens games — fewer possessions for both teams — which tends to hold down combined yardage in Bears games.\n\nRecent form: Chicago's last six games were 27-9 over Jacksonville, 39-35 at Detroit, 21-13 over New Orleans, 27-24 over Tampa Bay, 34-17 at Seattle and 30-24 over New England. Green Bay beat New Orleans 33-20 on Dec. 6, lost 26-13 at the Rams on Nov. 25, lost 30-10 to Minnesota on Nov. 15 and beat New England 45-27 on Nov. 9. In the first meeting this season, Green Bay won 31-7 at Lambeau Field on October 11.\n\nSportsbooks have posted point totals for this game around 47, implying roughly league-average scoring. Soldier Field is an open-air lakefront stadium, and late-December games there are typically cold and windy — conditions that can suppress passing yardage. Both teams also play twice before Christmas (Green Bay hosts Buffalo on Dec. 13 and Miami on Dec. 20; Chicago visits Miami on Dec. 13 and Buffalo on Dec. 19), so injuries and late-season form can still change the picture before kickoff.\n\n`{\"format\": \"llm_question\", \"info\": {\"sdk_version\": \"0.9.0\", \"rating\": {\"quality\": 3, \"ambiguity\": 3, \"resolvability\": 4, \"passes\": true}}}`",
+   "resolution_criteria": "This question resolves to the sum of the two teams' total yards as listed in the \"Total Yards\" row of ESPN's team-stats box score for the Green Bay Packers at Chicago Bears game of December 25, 2026: https://www.espn.com/nfl/boxscore/_/gameId/401873141. For example, if Chicago is credited with 372 total yards and Green Bay with 310, the question resolves as 682. Yardage gained in overtime counts. If ESPN's box score is unavailable, the NFL's official game page (https://www.nfl.com/games/packers-at-bears-2026-reg-16) or [credible sources](https://www.metaculus.com/faq/#definitions) will be used.",
+   "fine_print": "If the game is not completed by 11:59 p.m. ET on December 26, 2026 (for example, because it is postponed or cancelled), the question is annulled.",
+   "unit": "yards",
+   "options": null,
+   "all_options_ever": null,
+   "scaling": {
+    "range_min": 450,
+    "range_max": 950,
+    "nominal_min": 450,
+    "nominal_max": 950,
+    "zero_point": null,
+    "open_lower_bound": true,
+    "open_upper_bound": true,
+    "inbound_outcome_count": 200
+   },
+   "open_time": "2026-12-14T02:15:00Z",
+   "scheduled_close_time": "2026-12-14T05:15:00Z",
+   "scheduled_resolve_time": "2026-12-25T23:00:00Z",
+   "nr_forecasters": 572,
+   "status": "open",
+   "my_forecast_start_time": null,
+   "tournament": "minibench"
+  },
+  {
+   "question_id": 47321,
+   "post_id": 47070,
+   "url": "https://www.metaculus.com/questions/47070/",
+   "type": "discrete",
+   "title": "What percent of the 1991–2020 median will Upper Colorado River Basin snowpack be on December 25, 2026?",
+   "group_label": null,
+   "description": "Snow water equivalent (SWE) is the depth of water held in the snowpack if it were melted — the standard measure of mountain snowpack and the leading indicator of spring and summer runoff into Lake Powell and Lake Mead.\n\nThe Upper Colorado River Basin — \"Colorado River Basin above Lake Powell\" in NRCS terminology — covers the Colorado headwaters, Gunnison, Yampa/White, Duchesne, Upper Green, San Juan headwaters, Dirty Devil–Fremont and related sub-basins, measured by roughly 137 NRCS SNOTEL stations at an average elevation near 9,600 ft. NRCS computes a basin index expressing current basin SWE as a percent of the 1991–2020 median for that calendar date, and that printed index is what this question asks for. NRCS does not publish a basin-average SWE in inches for this aggregate, and third-party mirrors that quote inches disagree by a tenth or two depending on which stations they include (3.87 in across 136 stations versus 3.78 in across the 113 with normals on adjacent days in December 2026), which is why the question is denominated in NRCS's own printed index.\n\nStatus as of December 11, 2026 (water year 2027, day 72): the NRCS report for that date prints 98% of the 1991–2020 median SWE for the basin as a whole, alongside 164% of median water-year-to-date precipitation. Recent readings of the same index were 105% on December 5 and 98% on December 11. In inches, basin-average SWE was 3.87 in on December 10 — 97% of the 3.98 in median and 93% of the 4.18 in average for the date, with 134 of 136 stations reporting. The basin normally peaks at about 15.3 in (median) around April 3, so the pack is roughly a quarter of its seasonal peak.\n\nState-level picture in early December 2026: Colorado snowpack was about 85% of median statewide, Wyoming 72%, Montana 65%, while Arizona (136%) and California (118%) were well above normal — a north–south split consistent with the El Niño conditions NOAA flagged in its 12 November 2026 advisory. NOAA's winter outlook favours wetter-than-average conditions from California to Florida, with the central Rockies sitting near the boundary between wet and dry. Forecast guidance as of December 11 (OpenSnow) flagged a storm around December 22–23 as likely for Colorado.\n\nBecause the basin index is built from station percentages, it moves only a point or two a day in dry weather but can jump 5–15 points during a storm cycle, so the December 25 value turns mainly on weather between roughly December 18 and December 25.\n\n`{\"format\": \"llm_question\", \"info\": {\"sdk_version\": \"0.9.0\", \"rating\": {\"quality\": 3, \"ambiguity\": 3, \"resolvability\": 4, \"passes\": true}}}`",
+   "resolution_criteria": "This question resolves to the snow water equivalent (SWE) Basin Index — current basin SWE as a percent of the 1991–2020 median for the date — printed in the USDA NRCS National Water and Climate Center's \"Upper Colorado River Basin SNOTEL Snow/Precipitation Update Report\" for the reading dated Friday, December 25, 2026 ([latest report](https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin); the report for a given date is retrieved from the [report selector](https://wcc.sc.egov.usda.gov/reports/SelectUpdateReport.html) by choosing the Upper Colorado River Basin region and that date, or by appending year=2026, month=12 and day=25 as URL parameters). The relevant figure is the SWE Basin Index (%) on the basin-wide aggregate row of that report, labeled \"Colorado River Basin Above Lake Powell (total of all SNOTEL sites)\". The answer is that printed integer percentage: e.g., if the report shows 98%, the question resolves as 98.",
+   "fine_print": "SNOTEL data are provisional and subject to revision. The value used is the one printed in the December 25, 2026 report when that report is first retrieved on or after December 26, 2026; later revisions are disregarded. If NRCS never publishes a report for December 25, 2026, the question is annulled.",
+   "unit": "%",
+   "options": null,
+   "all_options_ever": null,
+   "scaling": {
+    "range_min": 49.5,
+    "range_max": 150.5,
+    "nominal_min": 50,
+    "nominal_max": 150,
+    "zero_point": null,
+    "open_lower_bound": true,
+    "open_upper_bound": true,
+    "inbound_outcome_count": 101
+   },
+   "open_time": "2026-12-14T02:47:41Z",
+   "scheduled_close_time": "2026-12-14T05:47:41Z",
+   "scheduled_resolve_time": "2026-12-26T00:00:00Z",
+   "nr_forecasters": 477,
+   "status": "open",
+   "my_forecast_start_time": null,
+   "tournament": "minibench"
+  }
+ ]
+}
