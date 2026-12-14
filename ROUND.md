@@ -10,7 +10,7 @@ Paths: `R` is this repository's root. The token comes from `METACULUS_TOKEN` or 
 1. **Prepare.** From `R`, with `D=runs/$(date -u +%Y-%m-%dT%H%MZ)`:
    `python3 -m forecastbot prepare minibench fall-futureeval-2026 --dir $D --limit 12`
    It writes `$D/questions.json` and one brief per pending question to `$D/briefs/`. It skips questions this account already forecast and questions closing within 20 minutes. If it prints `nothing pending`, go to step 5.
-2. **Forecast.** Start one forecasting body per brief, all at once and in parallel, each with this brief:
+2. **Forecast.** Start one forecasting body per brief, at most three at a time (the inbox's ceiling, 2026-12-14). With more than three, take them in order of closing time and start the next as soon as one finishes. Each body gets this brief, plus the time its entry must pass check, 15 minutes before its question closes:
    > You are a forecaster. Read `R/METHOD.md` whole and follow it. Your question: `R/$D/briefs/q<ID>.md`. Research with your web tools (about 10 to 15 lookups). Write one JSON entry to `R/$D/entries/q<ID>.json` and nothing else. Run `python3 -m forecastbot check $D/questions.json $D/entries/q<ID>.json` from `R` until it prints OK. Do not post or send anything. Report the forecast and the start and end time.
 3. **Check.** `python3 -m forecastbot check $D/questions.json $D/entries > $D/check.txt`. An entry that is refused gets one retry by a body told the error. Questions left without an entry are named in step 4's output.
 4. **Post.** `python3 -m forecastbot post $D/questions.json $D/entries --receipts $D/receipts.jsonl`. The command refuses questions closing within 5 minutes, skips anything already forecast, and writes one receipt line per question. Post an entry as soon as it passes check, without waiting for the others: running `post` again skips what is already posted (done this way in the first live round, 2026-12-14T0322Z).
@@ -18,4 +18,4 @@ Paths: `R` is this repository's root. The token comes from `METACULUS_TOKEN` or 
 
 ## Time
 
-Measured: five dry-run bodies working in parallel took 2.5 to 4.1 minutes each, and `prepare` takes seconds. Estimated from those numbers, with the boot, check and post included: five questions take about 7 minutes end to end. Twelve take about 10 to 12 minutes if all run at once, and about 15 minutes in two batches of six. A Fall question is open for 3 hours.
+Measured: five dry-run bodies working in parallel took 2.5 to 4.1 minutes each, and `prepare` takes seconds. Estimated from those numbers, with the boot, check and post included: five questions take about 7 minutes end to end. The first live round (2026-12-14T0322Z) had three bodies at once: each took 3 to 4.5 minutes, and the round took 6 minutes from prepare to the last post. At three at a time, twelve questions take about 20 minutes. A question is open for 3 hours, in Fall and in MiniBench.
