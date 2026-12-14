@@ -6,6 +6,7 @@
     python -m forecastbot brief questions.json [QUESTION_ID ...] [-d briefs/]
     python -m forecastbot check questions.json FORECASTS
     python -m forecastbot post questions.json FORECASTS [--receipts receipts.jsonl] [--dry-run]
+    python -m forecastbot closed HELD_DIR [--move-to runs]  (run folders whose questions have all closed)
 
 FORECASTS is a JSON file or a directory of one-entry q<ID>.json files.
 
@@ -333,6 +334,42 @@ def _readback_summary(fc: dict, rec: dict) -> str:
     return payload.summary({"continuous_cdf": vals}, rec)
 
 
+def closed_folders(held: Path, now: datetime | None = None) -> list[Path]:
+    """Run folders under ``held`` whose questions have all passed their scheduled
+    close: the ones that may go public. A folder without questions.json, or with an
+    unreadable one, is never closed."""
+    now = now or datetime.now(timezone.utc)
+    out = []
+    for d in sorted(p for p in held.iterdir() if p.is_dir()) if held.is_dir() else []:
+        try:
+            qs = json.loads((d / "questions.json").read_text())["questions"]
+            last = max((datetime.strptime(q["scheduled_close_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                        for q in qs), default=None)
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if last is None or last <= now:
+            out.append(d)
+    return out
+
+
+def cmd_closed(a) -> int:
+    """Held run folders whose questions have all closed, one path per line; with
+    --move-to, each is moved there (a folder already there is refused)."""
+    held = Path(a.held)
+    for d in closed_folders(held):
+        if a.move_to:
+            dest = Path(a.move_to) / d.name
+            if dest.exists():
+                print(f"error: {dest} exists; {d} left where it is", file=sys.stderr)
+                return 1
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            d.rename(dest)
+            print(dest)
+        else:
+            print(d)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="forecastbot", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -380,6 +417,11 @@ def main(argv=None) -> int:
     s.add_argument("--update", action="store_true", help="forecast again where we already have one")
     s.add_argument("--min-minutes", type=float, default=5, help="refuse to post a question closing sooner than this")
     s.set_defaults(fn=cmd_post)
+
+    k = sub.add_parser("closed", help="held run folders whose questions have all closed")
+    k.add_argument("held", help="the folder rounds are written to until they close")
+    k.add_argument("--move-to", help="move each closed folder into this directory (the repo's runs/)")
+    k.set_defaults(fn=cmd_closed)
 
     a = p.parse_args(argv)
     try:

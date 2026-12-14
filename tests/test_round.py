@@ -156,3 +156,46 @@ class TokenFile(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestClosed(unittest.TestCase):
+    def _run(self, root, name, closes):
+        d = root / name
+        (d / "entries").mkdir(parents=True)
+        (d / "questions.json").write_text(json.dumps({"questions": [
+            {"question_id": i, "scheduled_close_time": _iso(c)} for i, c in enumerate(closes)]}))
+        return d
+
+    def test_only_folders_with_every_question_closed_move(self):
+        now = datetime.now(timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            held, runs = root / "held", root / "runs"
+            self._run(held, "a-closed", [now - timedelta(hours=2), now - timedelta(minutes=1)])
+            self._run(held, "b-one-open", [now - timedelta(hours=1), now + timedelta(minutes=30)])
+            self._run(held, "c-nothing-pending", [])
+            (held / "d-no-questions").mkdir()
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(cli.main(["closed", str(held), "--move-to", str(runs)]), 0)
+            self.assertEqual(sorted(p.name for p in runs.iterdir()), ["a-closed", "c-nothing-pending"])
+            self.assertEqual(sorted(p.name for p in held.iterdir()), ["b-one-open", "d-no-questions"])
+            self.assertIn("a-closed", out.getvalue())
+
+    def test_refuses_to_overwrite(self):
+        now = datetime.now(timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            held, runs = root / "held", root / "runs"
+            self._run(held, "a", [now - timedelta(hours=1)])
+            (runs / "a").mkdir(parents=True)
+            with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.main(["closed", str(held), "--move-to", str(runs)]), 1)
+            self.assertTrue((held / "a").is_dir())
+
+    def test_missing_held_folder_is_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(cli.main(["closed", str(Path(tmp) / "none")]), 0)
+            self.assertEqual(out.getvalue(), "")
