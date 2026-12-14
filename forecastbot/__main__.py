@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -334,18 +335,25 @@ def _readback_summary(fc: dict, rec: dict) -> str:
     return payload.summary({"continuous_cdf": vals}, rec)
 
 
+def _utc(stamp: str) -> datetime:
+    """An API time as aware UTC: Z or an offset, with or without fractions; none means UTC."""
+    dt = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
 def closed_folders(held: Path, now: datetime | None = None) -> list[Path]:
     """Run folders under ``held`` whose questions have all passed their scheduled
     close: the ones that may go public. A folder without questions.json, or with an
-    unreadable one, is never closed."""
+    unreadable one, is never closed, and says so on stderr: a folder skipped in
+    silence would stay private for ever without anyone noticing."""
     now = now or datetime.now(timezone.utc)
     out = []
     for d in sorted(p for p in held.iterdir() if p.is_dir()) if held.is_dir() else []:
         try:
             qs = json.loads((d / "questions.json").read_text())["questions"]
-            last = max((datetime.strptime(q["scheduled_close_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-                        for q in qs), default=None)
-        except (OSError, ValueError, KeyError, TypeError):
+            last = max((_utc(q["scheduled_close_time"]) for q in qs), default=None)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"skipped {d}: {type(e).__name__}: {e}", file=sys.stderr)
             continue
         if last is None or last <= now:
             out.append(d)
@@ -363,7 +371,7 @@ def cmd_closed(a) -> int:
                 print(f"error: {dest} exists; {d} left where it is", file=sys.stderr)
                 return 1
             dest.parent.mkdir(parents=True, exist_ok=True)
-            d.rename(dest)
+            shutil.move(str(d), str(dest))  # the hold and the repo may sit on different volumes
             print(dest)
         else:
             print(d)
