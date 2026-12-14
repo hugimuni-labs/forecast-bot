@@ -1,0 +1,26 @@
+{
+ "question_id": 47326,
+ "probabilities": {
+  "Gemini 4 Carbon (Google, any reasoning level)": 0.83,
+  "Gemini 4 Argon (Google, any reasoning level)": 0.06,
+  "Gemini 4 Neon (Google, any reasoning level)": 0.02,
+  "Any other Google model": 0.025,
+  "Any Anthropic (Claude) model": 0.03,
+  "Any Meta (Muse) model": 0.012,
+  "Any OpenAI (GPT) model": 0.013,
+  "Any other model not listed above": 0.01
+ },
+ "first_guess": {
+  "probabilities": {
+   "Gemini 4 Carbon (Google, any reasoning level)": 0.62,
+   "Gemini 4 Argon (Google, any reasoning level)": 0.12,
+   "Gemini 4 Neon (Google, any reasoning level)": 0.04,
+   "Any other Google model": 0.05,
+   "Any Anthropic (Claude) model": 0.08,
+   "Any Meta (Muse) model": 0.04,
+   "Any OpenAI (GPT) model": 0.03,
+   "Any other model not listed above": 0.02
+  }
+ },
+ "comment": "Resolves on the rank-1 overall row of the text_style_control subset of lmarena-ai/leaderboard-dataset at the latest publication dated on or before 2026-12-26. State on 2026-12-14 (dataset latest split and arena.ai/leaderboard/text, both checked today): the latest publication is still 2026-11-22, with Gemini 4 Carbon (High) #1 at 1526.5 (CI 1516.9-1536.2, 4,255 votes), Argon (High) 1519.8 (28,856 votes), Neon 1512.2, Muse Wonder (Max) 1511.9, Claude Opus 5.5 (High) 1507.0. If no Text publication lands by Dec 26, Carbon wins outright. Cadence: the full split shows publications every 1-10 days through 2026; the longest earlier gaps I found were 18-19 days (Oct 17-Nov 5 2025, Jan 9-27 2026). The current 22-day gap is the longest on record, and the Arena changelog lists no Text Arena change in December, so I put about 60% on a new publication before Dec 26. If one lands: Carbon has been #1 in all eight publications since Oct 28, at 1525.9-1527.5, and its vote count has not grown (4,483 to 4,255), so its estimate is frozen. Argon has stayed between 1519.6 and 1522.6, so overtaking Carbon would need it to rise about 7 points. The risk is that a new model enters at #1 (Carbon, Argon and Fable 5 each did on entry), or that Carbon's rating sinks if it gets votes again, as Argon and Neon fell 6-7 points while their votes grew. Recent releases look weak on text: GPT-6.3 Astra (Dec 11) follows GPT-6.2 Astra at ~1467, and Muse Ember 1.1 (Dec 8) is a lightweight model. I found no December Claude or new Gemini flagship. Leader changes have come about once a month since 2025, many of them swaps between near-tied models, which is not the case here. Conditional on a new publication, I give Carbon about 72%. Market: on Decrypt's mirror of Polymarket, 'Best AI model on December 14' (resolves on the style-control-off view) shows Carbon at 98%. Final: Carbon 83%, Argon 6%, Anthropic 3%, other Google 2.5%, Neon 2%, OpenAI 1.3%, Meta 1.2%, other 1%."
+}
