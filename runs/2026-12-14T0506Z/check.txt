@@ -1,0 +1,2 @@
+OK   q47327 numeric: Forecast: 10%: 0.0282, 50%: 0.0311, 90%: 0.0344
+1 ok, 0 with errors, 0 open questions without a forecast
