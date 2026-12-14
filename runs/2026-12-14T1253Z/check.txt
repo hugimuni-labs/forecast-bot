@@ -1,0 +1,8 @@
+OK   q47202 discrete: Forecast: 10%: 0 days, 50%: 1.45 days, 90%: 3.87 days
+OK   q47334 discrete: Forecast: 10%: 2.09 queues, 50%: 3.43 queues, 90%: 4.44 queues
+OK   q47335 binary: Forecast: 55.0% Yes
+OK   q47336 binary: Forecast: 22.0% Yes
+OK   q47337 binary: Forecast: 62.0% Yes
+OK   q47338 multiple_choice: Forecast: Less than €80.00 24.0%, €82.00 to less than €84.00 18.0%, €80.00 to less than €82.00 16.5%, €84.00 to less than €86.00 16.0%, €86.00 to less than €88.00 12.0%, €88.00 to less than €90.00 7.0%, €90.00 to less than €92.00 3.5%, €92.00 or more 3.0%
+OK   q47339 binary: Forecast: 62.0% Yes
+7 ok, 0 with errors, 0 open questions without a forecast

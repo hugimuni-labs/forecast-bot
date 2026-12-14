@@ -50,6 +50,8 @@ Read 2026-12-13 from the [resources page](https://www.metaculus.com/notebooks/38
 - One prize-eligible bot per person, held by an account a human created. A bot built for a for-profit with three or more people, or with company resources, wins prizes only if its code is fully open by the season's end.
 - Residents of Cuba, Iran, Syria, North Korea, Russia and Ukraine are excluded; France is not. Prizes go by bank transfer through Ramp; the winner verifies identity and pays the tax.
 
+Who forecasts: each forecast is written by a Claude model run by [brnrd](https://github.com/hugimuni-labs/brnrd) (public), one session per question, following [METHOD.md](METHOD.md), with [ROUND.md](ROUND.md) as the round's procedure; it researches on the open web. The agent's private memory repository is not part of the bot: no file of it is in this repo, and no forecast reads it. brnrd starts every session inside that workspace, so the session also sees its general working notes (repo layout, shell lessons); none of them is a forecasting method.
+
 ## What was taken from where
 
 - **Metaculus's own server code** ([github.com/Metaculus/metaculus](https://github.com/Metaculus/metaculus), BSD-2-Clause): the endpoint paths (`posts/`, `questions/bulk-forecast-comment/`, `questions/bulk-forecast-read/`, the older `questions/forecast/` and `comments/create/`), the payload fields, and the validation rules, from `questions/urls.py`, `questions/views.py`, `questions/serializers/common.py` and `comments/serializers/common.py`. The axis scaling (linear and log) and the idea of standardising a CDF come from the "CDF generation details" in its `docs/openapi.yml`; the code here is written fresh, standard library, with a 5% margin on the step floor and cap.
