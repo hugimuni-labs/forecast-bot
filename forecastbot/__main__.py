@@ -3,6 +3,9 @@
     python -m forecastbot fetch TOURNAMENT [TOURNAMENT ...] [-o questions.json] [--post-ids 1,2,3]
     python -m forecastbot pending TOURNAMENT [...]          (the watcher a scheduled sense runs)
     python -m forecastbot prepare TOURNAMENT [...] --dir runs/<stamp>
+    python -m forecastbot round prepare TOURNAMENT [...] --claude-5h PCT --me grok|claude
+    python -m forecastbot round post --dir RUN
+    python -m forecastbot park
     python -m forecastbot brief questions.json [QUESTION_ID ...] [-d briefs/]
     python -m forecastbot check questions.json FORECASTS
     python -m forecastbot post questions.json FORECASTS [--receipts receipts.jsonl] [--dry-run]
@@ -10,20 +13,27 @@
 
 FORECASTS is a JSON file or a directory of one-entry q<ID>.json files.
 
-The forecasting itself is done by a reader (an agent body) between `brief`
-and `check`, following METHOD.md. This tool never forecasts.
+The forecasting itself is done by a reader (an agent body) between `round prepare`
+and `round post`, following METHOD.md. This tool never forecasts. `round prepare`
+names each question's engine; the body forecasts only its own, then molts if the
+other engine still has questions. `round post` checks, posts, moves closed run
+folders into the repo and commits them. Publishing stays a separate call.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 from . import api, payload, questions
+from . import round as rnd
 
 
 def _now() -> str:
@@ -132,6 +142,10 @@ def cmd_pending(a) -> int:
         return 0
     try:
         recs, _, _ = gather(a.tournament, token, a.min_minutes, pending=True)
+        # Missed and error lines below are not held for this. Only `pending` waits
+        # until the earliest question is inside the prepare skip plus 70 minutes.
+        if not rnd.keep_pending([minutes_left(r) for r in recs], a.min_minutes):
+            recs = []
         for r in recs:
             print(f"pending q{r['question_id']} {r['type']} closes {r['scheduled_close_time']} ({r['tournament']})")
         if a.missed_hours:
@@ -262,6 +276,12 @@ def cmd_post(a) -> int:
             live = [f for f in fcs if f.get("end_time") is None or f["end_time"] > now]
             if live:
                 existing[qid] = live
+    engines = _load_engines(a.engines) if getattr(a, "engines", None) else {}
+    if engines:
+        bare = [r[1]["question_id"] for r in good if r[1]["question_id"] not in engines]
+        if bare:
+            print("error: no engine assigned for " + " ".join(f"q{q}" for q in bare), file=sys.stderr)
+            return 2
     receipts = open(a.receipts, "a") if a.receipts else None
     failed = 0
     try:
@@ -269,6 +289,11 @@ def cmd_post(a) -> int:
             qid = rec["question_id"]
             line = {"at": _now(), "question_id": qid, "post_id": rec["post_id"], "url": rec["url"],
                     "type": rec["type"], "sent": payload.summary(body, rec)}
+            assigned = engines.get(qid)
+            if assigned:
+                line["engine"] = assigned["engine"]
+                if assigned.get("fallback"):
+                    line["fallback"] = True
             left = minutes_left(rec)
             if left < a.min_minutes:
                 line["status"] = f"refused: closes in {left:.0f} min"
@@ -301,7 +326,10 @@ def cmd_post(a) -> int:
                     elif back == []:
                         line["status"] = "sent, but no forecast read back"
                         failed += 1
-            print(f"{line['status']:<28} q{qid} {line['sent']}")
+            tag = ""
+            if "engine" in line:
+                tag = f" engine={line['engine']}" + (" fallback" if line.get("fallback") else "")
+            print(f"{line['status']:<28} q{qid}{tag} {line['sent']}")
             if receipts:
                 receipts.write(json.dumps(line, ensure_ascii=False) + "\n")
                 receipts.flush()
@@ -313,6 +341,11 @@ def cmd_post(a) -> int:
     if missing:
         print(f"{len(missing)} questions in {a.questions} have no entry: " + " ".join(f"q{q}" for q in missing))
     return 1 if failed or len(good) < len(rows) else 0
+
+
+def _load_engines(path: str) -> dict[int, dict]:
+    data = json.loads(Path(path).read_text())
+    return {int(row["question_id"]): row for row in data["questions"]}
 
 
 def _iso(ts) -> str | None:
@@ -378,6 +411,157 @@ def cmd_closed(a) -> int:
     return 0
 
 
+def cmd_round_prepare(a) -> int:
+    """Phase one: a run folder, one brief each, and the engine that forecasts it."""
+    if a.me not in ("grok", "claude"):
+        print("--me is grok or claude", file=sys.stderr)
+        return 2
+    token = api.token_from_env()
+    if not token and not a.anonymous:
+        print("METACULUS_TOKEN is not set (or pass --anonymous to prepare without filtering)", file=sys.stderr)
+        return 2
+    d = Path(a.dir) if a.dir else rnd.HELD_DIR / rnd.stamp(datetime.now(timezone.utc))
+    if (d / "questions.json").exists():
+        print(f"error: {d} already holds a round; pass that --dir to round post, do not prepare again", file=sys.stderr)
+        return 2
+    made_dir = not d.exists()
+    (d / "briefs").mkdir(parents=True, exist_ok=True)
+    (d / "entries").mkdir(exist_ok=True)
+    recs, skipped, _ = gather(a.tournament, token, a.min_minutes, pending=bool(token))
+    recs.sort(key=lambda r: r.get("scheduled_close_time") or "")
+    if a.limit:
+        recs = recs[: a.limit]
+    (d / "questions.json").write_text(json.dumps(
+        {"fetched_at": _now(), "tournament": a.tournament, "authenticated": bool(token),
+         "skipped": skipped, "questions": recs}, indent=1, ensure_ascii=False) + "\n")
+    if not recs:
+        # An empty questions list counts as closed, so a no-op round must not leave a folder.
+        if made_dir:
+            shutil.rmtree(d)
+        else:
+            (d / "questions.json").unlink(missing_ok=True)
+            shutil.rmtree(d / "briefs", ignore_errors=True)
+            shutil.rmtree(d / "entries", ignore_errors=True)
+        print("dir -")
+        print("nothing pending")
+        print(f"mine {a.me}: -")
+        print("other: -")
+        return 0
+    print(f"dir {d}")
+    assignments = [rnd.assign_engine(r["question_id"], a.claude_5h) for r in recs]
+    (d / "engines.json").write_text(json.dumps(
+        {"claude_5h_pct": a.claude_5h, "me": a.me, "questions": assignments}, indent=1) + "\n")
+    by_id = {row["question_id"]: row for row in assignments}
+    for r in recs:
+        qid = r["question_id"]
+        brief = d / "briefs" / f"q{qid}.md"
+        brief.write_text(questions.brief(r))
+        row = by_id[qid]
+        fallback = " fallback" if row["fallback"] else ""
+        print(f"q{qid} {r['type']} closes {r['scheduled_close_time']} "
+              f"({minutes_left(r):.0f} min) engine {row['engine']}{fallback} brief {brief}")
+    mine = [row for row in assignments if row["engine"] == a.me]
+    other: dict[str, list] = {}
+    for row in assignments:
+        if row["engine"] != a.me:
+            other.setdefault(row["engine"], []).append(row)
+
+    def names(rows: list) -> str:
+        return " ".join(f"q{row['question_id']}" for row in rows) or "-"
+
+    print(f"mine {a.me}: {names(mine)}")
+    if not other:
+        print("other: -")
+    else:
+        for engine, rows in other.items():
+            print(f"other {engine}: {names(rows)}")
+    return 0
+
+
+def cmd_round_post(a) -> int:
+    """Phase two: check, post, move folders whose questions have closed, commit those."""
+    code = 0
+    if a.dir:
+        d = Path(a.dir)
+        engines = d / "engines.json"
+        if not engines.is_file():
+            print(f"error: {engines} is missing; round prepare writes it", file=sys.stderr)
+            return 2
+        questions = d / "questions.json"
+        entries = d / "entries"
+        check = io_capture(["check", str(questions), str(entries)])
+        (d / "check.txt").write_text(check[1])
+        print(check[1], end="")
+        if any(entries.glob("*.json")):
+            code = main([
+                "post", str(questions), str(entries),
+                "--receipts", str(d / "receipts.jsonl"),
+                "--engines", str(engines),
+                "--min-minutes", str(a.min_minutes),
+            ])
+    held = Path(a.held) if a.held else (str(Path(a.dir).parent) if a.dir else str(rnd.HELD_DIR))
+    move_to = Path(a.move_to)
+    moved_out, moved_err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(moved_out), contextlib.redirect_stderr(moved_err):
+        closed_code = main(["closed", str(held), "--move-to", str(move_to)])
+    if moved_err.getvalue():
+        print(moved_err.getvalue(), file=sys.stderr, end="")
+    if closed_code != 0:
+        return closed_code
+    repo = Path(a.repo).resolve()
+    for line in moved_out.getvalue().splitlines():
+        folder = Path(line.strip())
+        if not folder.is_dir():
+            continue
+        sha = rnd.commit_paths(repo, [folder], rnd.run_commit_message(folder))
+        if sha:
+            print(f"committed {sha} {folder}")
+    if any(moved_out.getvalue().splitlines()):
+        print("publish stays a separate call: brnrd runtime publish forecast-bot")
+    return code
+
+
+def io_capture(argv: list[str]) -> tuple[int, str]:
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        code = main(argv)
+    return code, buf.getvalue()
+
+
+def cmd_park(a) -> int:
+    """Stop and start the watcher, then print the two park commands from its first line.
+
+    The parks themselves are not run here. Each is a separate call.
+    """
+    ledger = Path(a.ledger) if a.ledger else rnd.default_ledger_file()
+    offset = rnd.append_offset(ledger)
+    hours = rnd.hours_until(datetime.now(timezone.utc))
+    if hours <= 0:
+        print("season has ended; not starting the watcher", file=sys.stderr)
+        return 0
+    stop = subprocess.run(
+        ["brnrd", "runtime", "sense", "watch", "--stop"], capture_output=True, text=True)
+    stop_text = (stop.stdout or "") + (stop.stderr or "")
+    if stop.returncode != 0 and "no sense" not in stop_text:
+        print(stop_text, file=sys.stderr, end="")
+        return stop.returncode
+    if stop_text.strip():
+        print(stop_text, file=sys.stderr, end="" if stop_text.endswith("\n") else "\n")
+    start = subprocess.run(
+        rnd.sense_start_argv(hours, a.checkout, a.token_file), capture_output=True, text=True)
+    start_text = (start.stdout or "") + (start.stderr or "")
+    if start_text.strip():
+        print(start_text, file=sys.stderr, end="" if start_text.endswith("\n") else "\n")
+    if start.returncode != 0:
+        return start.returncode
+    fact = rnd.wait_first_said(ledger, offset, a.sense, a.timeout)
+    if fact is None:
+        print(f"error: no first line from {a.sense} within {a.timeout:.0f}s", file=sys.stderr)
+        return 1
+    sys.stdout.write(rnd.park_report(str((fact.get("data") or {}).get("line") or "")))
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="forecastbot", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -393,17 +577,45 @@ def main(argv=None) -> int:
 
     w = sub.add_parser("pending", help="the watcher: pending, missed and error lines, nothing when idle")
     w.add_argument("tournament", nargs="+")
-    w.add_argument("--min-minutes", type=float, default=20, help="ignore questions closing sooner than this")
+    w.add_argument("--min-minutes", type=float, default=rnd.PREPARE_MIN_MINUTES,
+                   help="ignore questions closing sooner than this; pending wakes only once the earliest is within this plus 70 minutes")
     w.add_argument("--missed-hours", type=float, default=24, help="report questions closed this recently with no forecast")
     w.set_defaults(fn=cmd_pending)
 
     r = sub.add_parser("prepare", help="first half of a round: pending questions and their briefs in one folder")
     r.add_argument("tournament", nargs="+")
     r.add_argument("--dir", required=True)
-    r.add_argument("--min-minutes", type=float, default=20, help="skip questions closing sooner than this")
+    r.add_argument("--min-minutes", type=float, default=rnd.PREPARE_MIN_MINUTES, help="skip questions closing sooner than this")
     r.add_argument("--limit", type=int, default=0, help="at most this many questions")
     r.add_argument("--anonymous", action="store_true", help="allow running without a token (no filtering of ours)")
     r.set_defaults(fn=cmd_prepare)
+
+    n = sub.add_parser("round", help="a round's scripted half: prepare, then check, post, closed, commit")
+    nsub = n.add_subparsers(dest="phase", required=True)
+    np = nsub.add_parser("prepare", help="pending questions, a brief each, and the engine that forecasts it")
+    np.add_argument("tournament", nargs="+")
+    np.add_argument("--dir", help="run folder; default is a new stamp under ~/.cache/forecast-bot/runs")
+    np.add_argument("--min-minutes", type=float, default=rnd.PREPARE_MIN_MINUTES)
+    np.add_argument("--limit", type=int, default=12, help="at most this many questions, soonest close first")
+    np.add_argument("--anonymous", action="store_true")
+    np.add_argument("--claude-5h", type=float, required=True, help="claude's 5-hour window, percent left")
+    np.add_argument("--me", required=True, help="this body's engine: grok or claude")
+    np.set_defaults(fn=cmd_round_prepare)
+    no = nsub.add_parser("post", help="check, post, move closed folders into the repo, commit them")
+    no.add_argument("--dir", help="the run folder round prepare printed; omit when there was nothing to forecast")
+    no.add_argument("--held", help="folder of runs still waiting for close; default is the parent of --dir")
+    no.add_argument("--move-to", default="runs", help="where closed folders are committed from")
+    no.add_argument("--repo", default=".", help="git repository that receives the commit; nothing is pushed")
+    no.add_argument("--min-minutes", type=float, default=5)
+    no.set_defaults(fn=cmd_round_post)
+
+    pk = sub.add_parser("park", help="restart the watcher and print the two park commands")
+    pk.add_argument("--ledger", help="facts jsonl; default is this install's loom ledger")
+    pk.add_argument("--timeout", type=float, default=90)
+    pk.add_argument("--checkout", default=str(rnd.CHECKOUT))
+    pk.add_argument("--token-file", default=str(rnd.TOKEN_FILE))
+    pk.add_argument("--sense", default=rnd.SENSE)
+    pk.set_defaults(fn=cmd_park)
 
     b = sub.add_parser("brief", help="questions as markdown for the forecaster")
     b.add_argument("questions")
@@ -424,6 +636,7 @@ def main(argv=None) -> int:
     s.add_argument("--dry-run", action="store_true", help="build and print, send nothing")
     s.add_argument("--update", action="store_true", help="forecast again where we already have one")
     s.add_argument("--min-minutes", type=float, default=5, help="refuse to post a question closing sooner than this")
+    s.add_argument("--engines", help="engines.json from round prepare; every receipt then names its engine")
     s.set_defaults(fn=cmd_post)
 
     k = sub.add_parser("closed", help="held run folders whose questions have all closed")
