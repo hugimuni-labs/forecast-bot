@@ -297,17 +297,50 @@ class Engines(unittest.TestCase):
         self.assertEqual(rnd.assign_engine(10, 50), {"question_id": 10, "engine": "grok", "fallback": False})
         self.assertEqual(rnd.assign_engine(11, 50), {"question_id": 11, "engine": "claude", "fallback": False})
         self.assertEqual(rnd.assign_engine(11, 10), {"question_id": 11, "engine": "claude", "fallback": False})
-        self.assertEqual(rnd.assign_engine(11, 9.99), {"question_id": 11, "engine": "grok", "fallback": True})
+        self.assertEqual(rnd.assign_engine(11, 9.99), {"question_id": 11, "engine": "grok", "fallback": True,
+                                                       "fallback_reason": "claude 5h under 10%"})
         self.assertEqual(rnd.assign_engine(10, 1), {"question_id": 10, "engine": "grok", "fallback": False})
 
-    def _prepare(self, d, pct, me):
+    def test_grok_week_under_10_gives_claude_every_id(self):
+        self.assertEqual(rnd.assign_engine(10, 50, 10), {"question_id": 10, "engine": "grok", "fallback": False})
+        self.assertEqual(rnd.assign_engine(10, 50, 9.99), {"question_id": 10, "engine": "claude", "fallback": True,
+                                                           "fallback_reason": "grok week under 10%"})
+        self.assertEqual(rnd.assign_engine(11, 50, 9.99), {"question_id": 11, "engine": "claude", "fallback": False})
+        # both low: grok's week does not come back within hours, claude's window does
+        self.assertEqual(rnd.assign_engine(11, 1, 5)["engine"], "claude")
+        self.assertEqual(rnd.assign_engine(10, 1, 5)["engine"], "claude")
+
+    def _prepare(self, d, pct, me, grok_week=50, tournament=("fall-futureeval-2026",)):
         posts = [_binary_post(1, 11, 100), _binary_post(2, 10, 80)]
-        with mock.patch.object(api, "list_open_posts", return_value=posts), \
+        with mock.patch.object(api, "list_open_posts", return_value=posts) as listed, \
              mock.patch.object(api, "my_forecasts", return_value={}):
-            code, out = _run(["round", "prepare", "minibench", "--dir", str(d),
-                              "--claude-5h", str(pct), "--me", me, "--anonymous"])
+            code, out = _run(["round", "prepare", *tournament, "--dir", str(d),
+                              "--claude-5h", str(pct), "--grok-week", str(grok_week), "--me", me, "--anonymous"])
         self.assertEqual(code, 0, out)
+        self.assertEqual([c.args[0] for c in listed.call_args_list], ["fall-futureeval-2026"])
         return out
+
+    def test_prepare_defaults_to_fall_and_refuses_minibench(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self._prepare(Path(tmp) / "run", 50, "grok", tournament=())
+            self.assertIn("mine grok: q10", out)
+            with mock.patch.object(api, "list_open_posts") as listed:
+                code, out = _run(["round", "prepare", "minibench", "fall-futureeval-2026",
+                                  "--dir", str(Path(tmp) / "other"), "--claude-5h", "50",
+                                  "--grok-week", "50", "--me", "grok", "--anonymous"])
+            self.assertEqual(code, 2)
+            listed.assert_not_called()
+            self.assertFalse((Path(tmp) / "other").exists())
+
+    def test_prepare_gives_claude_every_id_when_grok_week_is_under_10(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "run"
+            out = self._prepare(d, 50, "claude", grok_week=8)
+            engines = json.loads((d / "engines.json").read_text())
+        self.assertIn("engine claude fallback (grok week under 10%)", out)
+        self.assertIn("mine claude: q10 q11", out)
+        self.assertIn("other: -", out)
+        self.assertEqual(engines["grok_week_pct"], 8)
 
     def test_prepare_prints_mine_and_other(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -325,11 +358,12 @@ class Engines(unittest.TestCase):
             d = Path(tmp) / "run"
             out = self._prepare(d, 1, "grok")
             engines = json.loads((d / "engines.json").read_text())
-        self.assertIn("engine grok fallback", out)
+        self.assertIn("engine grok fallback (claude 5h under 10%)", out)
         self.assertIn("mine grok: q10 q11", out)
         self.assertIn("other: -", out)
         odd = next(row for row in engines["questions"] if row["question_id"] == 11)
-        self.assertEqual(odd, {"question_id": 11, "engine": "grok", "fallback": True})
+        self.assertEqual(odd, {"question_id": 11, "engine": "grok", "fallback": True,
+                               "fallback_reason": "claude 5h under 10%"})
 
     def test_receipt_names_the_engine_and_says_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -416,7 +450,8 @@ class ParkMath(unittest.TestCase):
         self.assertEqual(argv[:8], ["brnrd", "runtime", "sense", "watch", "--every", "15m", "--for", "535h"])
         self.assertIn("METACULUS_TOKEN_FILE=/config/token", argv)
         self.assertIn("PYTHONPATH=/cache/checkout", argv)
-        self.assertEqual(argv[-2:], ["minibench", "fall-futureeval-2026"])
+        self.assertEqual(argv[-1], "fall-futureeval-2026")
+        self.assertNotIn("minibench", argv)
 
 
 class RoundPostCommits(unittest.TestCase):

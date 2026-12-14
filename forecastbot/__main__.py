@@ -3,7 +3,7 @@
     python -m forecastbot fetch TOURNAMENT [TOURNAMENT ...] [-o questions.json] [--post-ids 1,2,3]
     python -m forecastbot pending TOURNAMENT [...]          (the watcher a scheduled sense runs)
     python -m forecastbot prepare TOURNAMENT [...] --dir runs/<stamp>
-    python -m forecastbot round prepare TOURNAMENT [...] --claude-5h PCT --me grok|claude
+    python -m forecastbot round prepare [fall-futureeval-2026] --claude-5h PCT --grok-week PCT --me grok|claude
     python -m forecastbot round post --dir RUN
     python -m forecastbot park
     python -m forecastbot brief questions.json [QUESTION_ID ...] [-d briefs/]
@@ -294,6 +294,8 @@ def cmd_post(a) -> int:
                 line["engine"] = assigned["engine"]
                 if assigned.get("fallback"):
                     line["fallback"] = True
+                    if assigned.get("fallback_reason"):
+                        line["fallback_reason"] = assigned["fallback_reason"]
             left = minutes_left(rec)
             if left < a.min_minutes:
                 line["status"] = f"refused: closes in {left:.0f} min"
@@ -329,6 +331,8 @@ def cmd_post(a) -> int:
             tag = ""
             if "engine" in line:
                 tag = f" engine={line['engine']}" + (" fallback" if line.get("fallback") else "")
+                if line.get("fallback_reason"):
+                    tag += f" ({line['fallback_reason']})"
             print(f"{line['status']:<28} q{qid}{tag} {line['sent']}")
             if receipts:
                 receipts.write(json.dumps(line, ensure_ascii=False) + "\n")
@@ -416,6 +420,11 @@ def cmd_round_prepare(a) -> int:
     if a.me not in ("grok", "claude"):
         print("--me is grok or claude", file=sys.stderr)
         return 2
+    outside = [t for t in a.tournament if t not in rnd.SEASON_TOURNAMENTS]
+    if outside:
+        print(f"error: the season is {' '.join(rnd.SEASON_TOURNAMENTS)} only; not {' '.join(outside)}",
+              file=sys.stderr)
+        return 2
     token = api.token_from_env()
     if not token and not a.anonymous:
         print("METACULUS_TOKEN is not set (or pass --anonymous to prepare without filtering)", file=sys.stderr)
@@ -448,16 +457,17 @@ def cmd_round_prepare(a) -> int:
         print("other: -")
         return 0
     print(f"dir {d}")
-    assignments = [rnd.assign_engine(r["question_id"], a.claude_5h) for r in recs]
+    assignments = [rnd.assign_engine(r["question_id"], a.claude_5h, a.grok_week) for r in recs]
     (d / "engines.json").write_text(json.dumps(
-        {"claude_5h_pct": a.claude_5h, "me": a.me, "questions": assignments}, indent=1) + "\n")
+        {"claude_5h_pct": a.claude_5h, "grok_week_pct": a.grok_week, "me": a.me,
+         "questions": assignments}, indent=1) + "\n")
     by_id = {row["question_id"]: row for row in assignments}
     for r in recs:
         qid = r["question_id"]
         brief = d / "briefs" / f"q{qid}.md"
         brief.write_text(questions.brief(r))
         row = by_id[qid]
-        fallback = " fallback" if row["fallback"] else ""
+        fallback = f" fallback ({row['fallback_reason']})" if row["fallback"] else ""
         print(f"q{qid} {r['type']} closes {r['scheduled_close_time']} "
               f"({minutes_left(r):.0f} min) engine {row['engine']}{fallback} brief {brief}")
     mine = [row for row in assignments if row["engine"] == a.me]
@@ -593,12 +603,14 @@ def main(argv=None) -> int:
     n = sub.add_parser("round", help="a round's scripted half: prepare, then check, post, closed, commit")
     nsub = n.add_subparsers(dest="phase", required=True)
     np = nsub.add_parser("prepare", help="pending questions, a brief each, and the engine that forecasts it")
-    np.add_argument("tournament", nargs="+")
+    np.add_argument("tournament", nargs="*", default=list(rnd.SEASON_TOURNAMENTS),
+                    help="default and only accepted value: " + " ".join(rnd.SEASON_TOURNAMENTS))
     np.add_argument("--dir", help="run folder; default is a new stamp under ~/.cache/forecast-bot/runs")
     np.add_argument("--min-minutes", type=float, default=rnd.PREPARE_MIN_MINUTES)
     np.add_argument("--limit", type=int, default=12, help="at most this many questions, soonest close first")
     np.add_argument("--anonymous", action="store_true")
     np.add_argument("--claude-5h", type=float, required=True, help="claude's 5-hour window, percent left")
+    np.add_argument("--grok-week", type=float, required=True, help="grok's week, percent left")
     np.add_argument("--me", required=True, help="this body's engine: grok or claude")
     np.set_defaults(fn=cmd_round_prepare)
     no = nsub.add_parser("post", help="check, post, move closed folders into the repo, commit them")

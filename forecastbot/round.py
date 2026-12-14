@@ -1,8 +1,12 @@
 """The scripted half of a round: who forecasts, when the watcher wakes, how a park is built.
 
+The season is Fall only (fall-futureeval-2026): MiniBench was dropped on
+2026-12-14 22:47Z because a round's waking body cost about eight times the gate.
 A body forecasts only the questions assigned to its own engine. Even question
-ids go to grok, odd ids to claude. When claude's 5-hour window is under 10%,
-the odd ids go to grok and the receipt says fallback. The watcher stays quiet
+ids go to grok, odd ids to claude. When grok's week is under 10%, claude takes
+every id and the even ids' receipts say fallback. Otherwise, when claude's
+5-hour window is under 10%, the odd ids go to grok and the receipt says
+fallback. The watcher stays quiet
 until the earliest unforecast question is within the prepare skip plus 70
 minutes, so one wake covers a batch and still leaves that margin to post.
 """
@@ -20,6 +24,8 @@ from pathlib import Path
 PREPARE_MIN_MINUTES = 20.0
 PENDING_MARGIN_MINUTES = 70.0
 CLAUDE_FALLBACK_BELOW_PCT = 10.0
+GROK_WEEK_FALLBACK_BELOW_PCT = 10.0
+SEASON_TOURNAMENTS = ("fall-futureeval-2026",)
 SEASON_END = datetime(2027, 1, 7, tzinfo=timezone.utc)
 SEASON_UNTIL = "2027-01-07T00:00:00Z"
 SEASON_WISH = "w-2kfh1jkfpf1t"
@@ -31,12 +37,23 @@ SENSE = "forecast-bot/watch"
 _QID = re.compile(r"(?:pending|missed) q(\d+)")
 
 
-def assign_engine(question_id: int, claude_5h_pct: float) -> dict:
-    """Even ids on grok, odd ids on claude. Under 10% claude, odd ids fall back to grok."""
+def assign_engine(question_id: int, claude_5h_pct: float, grok_week_pct: float = 100.0) -> dict:
+    """Even ids on grok, odd ids on claude.
+
+    Grok's week under 10%: claude takes every id, and an even id says fallback
+    with that reason. Otherwise claude's 5-hour window under 10%: odd ids fall
+    back to grok.
+    """
+    if grok_week_pct < GROK_WEEK_FALLBACK_BELOW_PCT:
+        if question_id % 2 == 0:
+            return {"question_id": question_id, "engine": "claude", "fallback": True,
+                    "fallback_reason": "grok week under 10%"}
+        return {"question_id": question_id, "engine": "claude", "fallback": False}
     if question_id % 2 == 0:
         return {"question_id": question_id, "engine": "grok", "fallback": False}
     if claude_5h_pct < CLAUDE_FALLBACK_BELOW_PCT:
-        return {"question_id": question_id, "engine": "grok", "fallback": True}
+        return {"question_id": question_id, "engine": "grok", "fallback": True,
+                "fallback_reason": "claude 5h under 10%"}
     return {"question_id": question_id, "engine": "claude", "fallback": False}
 
 
@@ -116,7 +133,7 @@ def sense_start_argv(hours: int, checkout: str, token_file: str) -> list[str]:
         f"METACULUS_TOKEN_FILE={token_file}",
         f"PYTHONPATH={checkout}",
         "python3", "-m", "forecastbot", "pending",
-        "minibench", "fall-futureeval-2026",
+        *SEASON_TOURNAMENTS,
     ]
 
 
