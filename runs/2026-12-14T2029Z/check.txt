@@ -1,0 +1,5 @@
+OK   q47343 binary: Forecast: 91.0% Yes
+OK   q47344 binary: Forecast: 43.0% Yes
+OK   q47345 numeric: Forecast: 10%: 36.9 million €, 50%: 47.5 million €, 90%: 55.5 million €
+OK   q47346 binary: Forecast: 34.0% Yes
+4 ok, 0 with errors, 0 open questions without a forecast

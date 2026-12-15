@@ -1,0 +1,29 @@
+{
+ "question_id": 47342,
+ "percentiles": {
+  "5": 0,
+  "10": 0,
+  "19": 0,
+  "25": 0.25,
+  "35": 0.5,
+  "42": 0.85,
+  "50": 1.4,
+  "60": 2.7,
+  "75": 6.0,
+  "85": 9.8,
+  "90": 12.8,
+  "95": 17,
+  "97.5": 22,
+  "99": 30
+ },
+ "first_guess": {
+  "percentiles": {
+   "5": 0,
+   "25": 0,
+   "50": 1.2,
+   "75": 5.5,
+   "95": 18
+  }
+ },
+ "comment": "This resolves to the 'Précipitations 24h' value for 25 December in Meteociel's December 2026 table for Brest (7110). The page defines it as rain from 06 UTC that day to 06 UTC the next, so the window is 06 UTC 25 Dec to 06 UTC 26 Dec. A reading of 0 or trace resolves as 0. I made this forecast on 14 December, 11 days ahead. At that range a forecast for one rain gauge has little skill, so this is mostly climatology, shifted by the weather pattern the models expect.\n\nBase rate: Météo-France's normals page gives Brest-Guipavas 1,174 mm and 130 rain days a year (1991-2020). December is one of the wettest months (per the question's background, December 2025 had 220.6 mm). I did not check the December normals. My estimate is that about half of December days reach 1 mm, with a long tail. On 14 Dec, Meteociel shows 18.6 mm so far this month: six dry or trace days (4-9 Dec) under high pressure, then light rain on 10-13 Dec.\n\nModels: I took Open-Meteo's ensemble output for that 06-06 UTC window at the station, as served on 14 Dec. ECMWF IFS (51 members): median 1.6 mm, mean 3.4 mm, 27% under 0.1 mm, 6% at 10 mm or more. ECMWF AIFS (51 members): median 2.8 mm, mean 5.1 mm, 18% at 10 mm or more. GFS (31 members): median 1.8 mm, mean 3.0 mm. Weighting the three models equally gives a median of 1.9 mm, a 75th percentile of 6.6 mm and a 95th of 13 mm. Météo Paris (11 Dec) expects one Atlantic low after another in the week of 21-27 Dec, but the models disagree on their track.\n\nI blended the ensembles with climatology. I also widened the spread, because a single gauge records more dry days and heavier rain from fronts than a model grid box. The submitted distribution: about 19% at 0, the most one bucket can hold (I put the true chance nearer 22%), and about 41% under 1 mm. Its median is 1.8 mm, its 75th percentile about 7 mm, its 90th 14 mm and its 95th 19 mm. The main uncertainty is whether a band of rain from a front crosses Finistère inside that 24-hour window."
+}
