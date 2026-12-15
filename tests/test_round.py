@@ -485,6 +485,55 @@ class ParkMath(unittest.TestCase):
         finally:
             path.unlink()
 
+    def _park(self, ledger_lines_after_start):
+        """Run park with the sense calls mocked; the ledger gains the given facts once start returns."""
+        import subprocess as sp
+        with tempfile.NamedTemporaryFile("w", delete=False, suffix=".jsonl") as handle:
+            handle.write(json.dumps({"kind": "sense.said", "id": "sense.said:sense:old#1",
+                                     "data": {"sense": "forecast-bot/watch", "line": "pending q1 x"}}) + "\n")
+            path = Path(handle.name)
+
+        def run(argv, **kw):
+            if "--stop" in argv:
+                with path.open("a") as f:
+                    f.write(json.dumps({"kind": "sense.exited", "id": "sense.exited:sense:old",
+                                        "data": {"run": "sense:old", "sense": "forecast-bot/watch"}}) + "\n")
+                return sp.CompletedProcess(argv, 0, "stopping sense:old\n", "")
+            with path.open("a") as f:
+                for fact in ledger_lines_after_start:
+                    f.write(json.dumps(fact) + "\n")
+            return sp.CompletedProcess(argv, 0, "sense watch \u00b7 run sense:new1 \u00b7 pid 1\n", "")
+
+        try:
+            err = io.StringIO()
+            with mock.patch.object(cli.subprocess, "run", side_effect=run), contextlib.redirect_stderr(err):
+                code, out = _run(["park", "--ledger", str(path), "--timeout", "0.3"])
+            return code, out, err.getvalue()
+        finally:
+            path.unlink()
+
+    def test_park_quiet_first_pass_parks_with_empty_known(self):
+        code, out, err = self._park([])
+        self.assertEqual(code, 0)
+        self.assertIn("wake: park", out)
+        self.assertIn("known: \n", out)
+        self.assertIn("--wish w-2kfh1jkfpf1t", out)
+        self.assertIn("quiet: sense:new1", err)
+
+    def test_park_new_run_exited_without_a_line_is_an_error(self):
+        dead = {"kind": "sense.exited", "id": "sense.exited:sense:new1",
+                "data": {"run": "sense:new1", "sense": "forecast-bot/watch"}}
+        code, out, err = self._park([dead])
+        self.assertEqual(code, 1)
+        self.assertIn("no first line", err)
+
+    def test_park_reads_the_new_runs_first_line(self):
+        said = {"kind": "sense.said", "id": "sense.said:sense:new1#1",
+                "data": {"sense": "forecast-bot/watch", "line": "missed q47333 closed x"}}
+        code, out, err = self._park([said])
+        self.assertEqual(code, 0)
+        self.assertIn("known: 47333 ", out)
+
     def test_sense_command_names_the_checkout_and_the_season(self):
         argv = rnd.sense_start_argv(535, "/cache/checkout", "/config/token")
         self.assertEqual(argv[:8], ["brnrd", "runtime", "sense", "watch", "--every", "15m", "--for", "535h"])

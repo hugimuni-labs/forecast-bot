@@ -218,6 +218,32 @@ def first_said_after(path: Path, offset: int, sense: str) -> dict | None:
     return None
 
 
+def run_from_start(text: str) -> str | None:
+    """The run id ``sense start`` printed (``run sense:rz421ibvgfp7``), or None."""
+    m = re.search(r"\brun (sense:[A-Za-z0-9]+)", text)
+    return m.group(1) if m else None
+
+
+def run_exited_after(path: Path, offset: int, run: str) -> bool:
+    """Whether the ledger has a ``sense.exited`` for ``run`` at or after ``offset``."""
+    if not path.exists() or path.stat().st_size <= offset:
+        return False
+    with path.open() as handle:
+        handle.seek(offset)
+        if offset:
+            handle.readline()
+        for raw in handle:
+            if "sense.exited" not in raw or run not in raw:
+                continue
+            try:
+                fact = json.loads(raw)
+            except json.JSONDecodeError:
+                continue
+            if fact.get("kind") == "sense.exited" and (fact.get("data") or {}).get("run") == run:
+                return True
+    return False
+
+
 def wait_first_said(path: Path, offset: int, sense: str, timeout: float, sleep=time.sleep, clock=time.monotonic) -> dict | None:
     deadline = clock() + timeout
     while True:

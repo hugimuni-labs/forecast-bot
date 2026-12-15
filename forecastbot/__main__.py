@@ -575,8 +575,18 @@ def cmd_park(a) -> int:
         return start.returncode
     fact = rnd.wait_first_said(ledger, offset, a.sense, a.timeout)
     if fact is None:
-        print(f"error: no first line from {a.sense} within {a.timeout:.0f}s", file=sys.stderr)
-        return 1
+        # The loom writes no sense.said for a pass that printed nothing, so a
+        # quiet first pass (nothing near close, no miss) never gives a first
+        # line (2026-12-15 04:45Z). A run that is still alive parks with an
+        # empty <known>: a later pending line wakes the rounds, and an old miss
+        # printed late costs at most one guard wake.
+        run = rnd.run_from_start(start_text)
+        if run is None or rnd.run_exited_after(ledger, offset, run):
+            print(f"error: no first line from {a.sense} within {a.timeout:.0f}s", file=sys.stderr)
+            return 1
+        print(f"quiet: {run} said nothing within {a.timeout:.0f}s; known is empty", file=sys.stderr)
+        sys.stdout.write(rnd.park_report(""))
+        return 0
     sys.stdout.write(rnd.park_report(str((fact.get("data") or {}).get("line") or "")))
     return 0
 
