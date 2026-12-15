@@ -196,6 +196,46 @@ class TestClosed(unittest.TestCase):
                 self.assertEqual(cli.main(["closed", str(held), "--move-to", str(runs)]), 1)
             self.assertTrue((held / "a").is_dir())
 
+    def test_round_post_commits_into_the_package_repo_from_any_cwd(self):
+        # 2026-12-15 04:42Z: a body ran round post from another git checkout
+        # (a marked call cannot start with a cd) and the closed folders were
+        # moved and committed into that checkout. The default is the package's repo.
+        import subprocess
+        now = datetime.now(timezone.utc)
+        ident = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                 "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, ident):
+            root = Path(tmp)
+            pkg, other, held = root / "pkg", root / "other", root / "held"
+            for repo in (pkg, other):
+                repo.mkdir()
+                subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            self._run(held, "2026-12-14T2029Z", [now - timedelta(hours=1)])
+            cwd = os.getcwd()
+            os.chdir(other)
+            try:
+                with mock.patch.object(cli, "REPO_ROOT", pkg), \
+                        contextlib.redirect_stderr(io.StringIO()):
+                    code, out = _run(["round", "post", "--held", str(held)])
+            finally:
+                os.chdir(cwd)
+            self.assertEqual(code, 0)
+            self.assertIn("committed", out)
+            self.assertTrue((pkg / "runs" / "2026-12-14T2029Z" / "questions.json").is_file())
+            self.assertFalse((other / "runs").exists())
+            log = subprocess.run(["git", "-C", str(other), "log", "--oneline"], capture_output=True, text=True)
+            self.assertEqual(log.stdout, "")
+
+    def test_round_post_refuses_move_to_outside_repo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                code, _ = _run(["round", "post", "--held", str(root / "held"),
+                                "--repo", str(root / "a"), "--move-to", str(root / "b" / "runs")])
+            self.assertEqual(code, 2)
+            self.assertIn("outside", err.getvalue())
+
     def test_missing_held_folder_is_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = io.StringIO()

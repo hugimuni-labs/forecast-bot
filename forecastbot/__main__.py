@@ -35,6 +35,12 @@ from pathlib import Path
 from . import api, payload, questions
 from . import round as rnd
 
+# The repository this package was imported from. round post commits closed run
+# folders here whatever the caller's working directory is: a body that runs it
+# from another checkout (its marked call cannot start with a cd) must not commit
+# the folders into that checkout (2026-12-15 04:42Z, they landed in another repo).
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -510,7 +516,11 @@ def cmd_round_post(a) -> int:
                 "--min-minutes", str(a.min_minutes),
             ])
     held = Path(a.held) if a.held else (str(Path(a.dir).parent) if a.dir else str(rnd.HELD_DIR))
-    move_to = Path(a.move_to)
+    move_to = Path(a.move_to).resolve()
+    repo = Path(a.repo).resolve()
+    if repo != move_to and repo not in move_to.parents:
+        print(f"refused: --move-to {move_to} is outside --repo {repo}", file=sys.stderr)
+        return 2
     moved_out, moved_err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(moved_out), contextlib.redirect_stderr(moved_err):
         closed_code = main(["closed", str(held), "--move-to", str(move_to)])
@@ -518,7 +528,6 @@ def cmd_round_post(a) -> int:
         print(moved_err.getvalue(), file=sys.stderr, end="")
     if closed_code != 0:
         return closed_code
-    repo = Path(a.repo).resolve()
     for line in moved_out.getvalue().splitlines():
         folder = Path(line.strip())
         if not folder.is_dir():
@@ -616,8 +625,8 @@ def main(argv=None) -> int:
     no = nsub.add_parser("post", help="check, post, move closed folders into the repo, commit them")
     no.add_argument("--dir", help="the run folder round prepare printed; omit when there was nothing to forecast")
     no.add_argument("--held", help="folder of runs still waiting for close; default is the parent of --dir")
-    no.add_argument("--move-to", default="runs", help="where closed folders are committed from")
-    no.add_argument("--repo", default=".", help="git repository that receives the commit; nothing is pushed")
+    no.add_argument("--move-to", default=str(REPO_ROOT / "runs"), help="where closed folders are committed from; default is runs/ in the repo this package came from")
+    no.add_argument("--repo", default=str(REPO_ROOT), help="git repository that receives the commit; default is the repo this package came from; nothing is pushed")
     no.add_argument("--min-minutes", type=float, default=5)
     no.set_defaults(fn=cmd_round_post)
 
