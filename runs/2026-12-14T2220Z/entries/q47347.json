@@ -1,0 +1,43 @@
+{
+ "question_id": 47347,
+ "pmf": {
+  "7": 0.2,
+  "8": 0.252,
+  "9": 0.207,
+  "10": 0.14,
+  "11": 0.085,
+  "12": 0.05,
+  "13": 0.028,
+  "14": 0.016,
+  "15": 0.009,
+  "16": 0.005,
+  "17": 0.003,
+  "18": 0.002,
+  "19": 0.001,
+  "20": 0.0005,
+  "21": 0.0005,
+  "22": 0.0005
+ },
+ "above": 0.0005,
+ "first_guess": {
+  "pmf": {
+   "7": 0.08,
+   "8": 0.14,
+   "9": 0.18,
+   "10": 0.178,
+   "11": 0.14,
+   "12": 0.1,
+   "13": 0.07,
+   "14": 0.04,
+   "15": 0.03,
+   "16": 0.02,
+   "17": 0.01,
+   "18": 0.005,
+   "19": 0.003,
+   "20": 0.002,
+   "21": 0.001,
+   "22": 0.001
+  }
+ },
+ "comment": "The question resolves to the highest 国内N例目 that MAFF has announced for poultry farms by 25 December 2026 JST. MAFF's status sheet (鳥インフルエンザの発生状況, as of 14 December 2026 15:00 JST) still lists 7 farm cases: Kameoka 11/12, Asahi 11/13, Toyohashi 11/23 and 11/30, Aga 12/1, Sugito 12/1, Miyakonojo 12/5. The related facility at Shibata does not count. So 7 is the floor, and the question is how many new cases MAFF announces in the 11 days from 15 to 25 December.\n\nBase rate: I took each season's case list from the MAFF per-season pages (field-survey dates as a proxy for confirmation) and counted the cases added between 14 and 25 December. In seasons with a slow start the counts were R3 (2021-22) +0 (9 to 9), R5 (2023-24) +0 (4 to 4), R6 (2024-25) +2 (13 to 15) and R7 (2025-26) +4 (6 to 10). The heavy seasons R2 and R4 added far more, but by mid-December they already had several times today's count.\n\nThis season ran at 7 cases in 33 days (about 0.21 a day, so roughly 2.3 in 11 days). But no farm case has come since 5 December, a 9-day lull, much like R7's lull from 2 to 15 December before it picked up. Pressure from wild birds is real but not extreme: the Ministry of the Environment counted 63 positive wild birds in 1 do and 13 prefectures on 14 December, up from about 58 around 10 December. Late December usually brings acceleration and clusters within restriction zones. That is the upside risk.\n\nI model the new cases as an overdispersed count with a mean of about 2.1: about 20% for none (stays at 7), a mode at 8, a median of 8 to 9, about 12% for 12 or more, and a thin tail toward the open upper bound. I found no search result reporting a new suspected farm case after 5 December. The main uncertainty is whether the December acceleration seen in R6 and R7 arrives inside the window."
+}
