@@ -1,0 +1,2 @@
+OK   q47341 numeric: Forecast: 10%: 29.3 million $, 50%: 38.0 million $, 90%: 48.2 million $
+1 ok, 0 with errors, 0 open questions without a forecast

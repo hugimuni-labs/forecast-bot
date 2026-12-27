@@ -1,0 +1,2 @@
+OK   q47204 discrete: Forecast: 10%: 11.5 %, 50%: 13.5 %, 90%: 16.1 %
+1 ok, 0 with errors, 0 open questions without a forecast

@@ -1,0 +1,16 @@
+{
+  "question_id": 47348,
+  "probabilities": {
+    "A new human A(H5) case (H5N1, H5N6 or unsubtyped H5) is reported, whether or not a non-H5 case is also reported": 0.17,
+    "No new human A(H5) case, but at least one new human case of another avian influenza A virus (e.g. A(H9N2)) is reported": 0.63,
+    "No new human case of any avian influenza A virus is reported": 0.20
+  },
+  "first_guess": {
+    "probabilities": {
+      "A new human A(H5) case (H5N1, H5N6 or unsubtyped H5) is reported, whether or not a non-H5 case is also reported": 0.12,
+      "No new human A(H5) case, but at least one new human case of another avian influenza A virus (e.g. A(H9N2)) is reported": 0.28,
+      "No new human case of any avian influenza A virus is reported": 0.60
+    }
+  },
+  "comment": "The question turns on what the WHO Western Pacific issue immediately after Number 1075 states as newly reported human cases. Number 1074, dated 11 December 2026, is the latest issue on the WPRO page and says that from 4 to 10 December no new human case of A(H5N1), A(H5N6), unsubtyped A(H5), A(H9N2) or any other listed avian influenza A virus was reported. Animal H5 outbreaks in Japan in that issue do not count.\n\nAcross issues 1056 to 1074, from 7 August through 11 December 2026, two weeks reported a new human A(H5) case, both A(H5N1), on 9 October and 20 November, and both also had A(H9N2). Ten weeks reported only A(H9N2) and seven reported no human avian influenza case. That is about an 11 percent weekly chance of a new H5 case and a 53 percent chance of a non-H5 human case with no H5. All 16 non-H5 cases in those 19 weeks were A(H9N2), faster than the long-run 15 to 20 a year.\n\nThe holiday calendar moves the forecast. Number 1027 on 19 December 2025 was the last pre-Christmas issue and reported no human cases that week. Number 1028 on 9 January 2026 then covered 19 December 2025 to 8 January 2026, skipping the two holiday Fridays, and reported three new human A(H9N2) cases and no A(H5). Christmas Day 2026 and New Year's Day 2027 both fall on Friday, so the issue after Number 1075, expected 18 December, is more likely a similar multi-week report than a one-week issue dated 25 December. The criteria count every case in that longer period. At recent rates a three-week window makes a new H5 case about one in four and at least one A(H9N2) case the usual result. About a 30 percent chance of a normal one-week issue keeps a real chance that nobody is reported.\n\nNo case looks already waiting. The Hong Kong CHP report of 8 December 2026, for 29 November to 5 December, described only the Guangdong and Zhejiang A(H9N2) cases WPRO had already published. Cambodia's sixth 2026 H5N1 case remains the Oddar Meanchey illness with onset in late September. The main uncertainty is one week versus about three. I forecast 17 percent a new human A(H5) case, 63 percent no H5 but at least one other human avian influenza case, and 20 percent no new human case of any avian influenza A virus."
+}

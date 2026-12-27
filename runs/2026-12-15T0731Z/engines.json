@@ -1,0 +1,13 @@
+{
+ "claude_5h_pct": 51.0,
+ "grok_week_pct": 2.0,
+ "me": "claude",
+ "questions": [
+  {
+   "question_id": 47204,
+   "engine": "claude",
+   "fallback": true,
+   "fallback_reason": "grok week under 10%"
+  }
+ ]
+}

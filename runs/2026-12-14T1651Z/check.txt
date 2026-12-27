@@ -1,0 +1,2 @@
+OK   q47342 numeric: Forecast: 10%: 0.105 mm, 50%: 1.81 mm, 90%: 13.8 mm
+1 ok, 0 with errors, 0 open questions without a forecast

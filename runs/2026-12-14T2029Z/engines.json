@@ -1,0 +1,26 @@
+{
+ "claude_5h_pct": 67.0,
+ "me": "claude",
+ "questions": [
+  {
+   "question_id": 47343,
+   "engine": "claude",
+   "fallback": false
+  },
+  {
+   "question_id": 47344,
+   "engine": "grok",
+   "fallback": false
+  },
+  {
+   "question_id": 47345,
+   "engine": "claude",
+   "fallback": false
+  },
+  {
+   "question_id": 47346,
+   "engine": "grok",
+   "fallback": false
+  }
+ ]
+}

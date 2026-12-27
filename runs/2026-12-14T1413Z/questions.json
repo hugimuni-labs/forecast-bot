@@ -1,0 +1,45 @@
+{
+ "fetched_at": "2026-12-14T14:13:26Z",
+ "tournament": [
+  "minibench",
+  "fall-futureeval-2026"
+ ],
+ "authenticated": true,
+ "skipped": [
+  "post 45615: no question in post",
+  "q47335: closes in 12 min, too soon"
+ ],
+ "questions": [
+  {
+   "question_id": 47341,
+   "post_id": 47090,
+   "url": "https://www.metaculus.com/questions/47090/",
+   "type": "numeric",
+   "title": "What will Avengers: Doomsday gross domestically on Christmas Eve (December 24, 2026)?",
+   "group_label": null,
+   "description": "\"Avengers: Doomsday\" (Marvel Studios/Disney, directed by Anthony and Joe Russo) opens in the United States and Canada on Friday, December 18, 2026, after rolling out in most international markets from December 16-17 (China, Korea, UK, Brazil and Mexico on December 16; India on December 17). It is the most pre-sold film on record: US/Canada presales passed $150M by December 4, worldwide presales reached roughly $336M by December 7, and ticket tracker SEATmio counted 33.8 million tickets sold across 130 countries by December 10.\n\nOpening-weekend tracking is unusually wide. NRG's three-weeks-out projection of $270M+ (November 25) was the highest it had ever recorded and was revised up to $280M in early December; Deadline's industry sources put the opening \"north of $300M\"; Box Office Pro's long-range forecast was $370M-$400M on November 27 (see https://www.boxofficepro.com/long-range-forecast-avengers-doomsday-locks-in-on-highest-all-time-domestic-debut/), with later tracking updates reported higher; Box Office Theory's December 4 tracking put the weekend at $390M-$452M. The all-time domestic opening record is Spider-Man: Brand New Day's $360.1M (July 31, 2026), ahead of Avengers: Endgame's $357.1M.\n\nThe film's first seven days run from Friday, December 18 through Thursday, December 24, 2026 — Christmas Eve, historically one of the weakest moviegoing days of the holiday season because evening shows are empty. The closest calendar match is Star Wars: The Force Awakens, which opened Friday, December 18, 2015: it earned $27,395,725 on Thursday, December 24, 2015, down 27.9% from $38.0M the previous day, for a seven-day total of $390.9M. Spider-Man: Brand New Day holds the all-time best first week at about $510.1M (The Numbers), ahead of Endgame's $473.9M, and whether Doomsday takes that record depends heavily on how it holds up on Christmas Eve. One structural factor: Doomsday does not have IMAX screens, because Dune: Part Three opens the same day and holds IMAX exclusivity for three weeks; Disney is instead programming roughly 5,500 \"Infinity Vision\" premium-format screens.\n\nDaily domestic grosses are published for every film, so the December 18-23 figures will be known before December 24, and this question reduces to forecasting how the film performs on Christmas Eve itself. Both Box Office Mojo (https://www.boxofficemojo.com/date/YYYY-MM-DD/, which lists each title's daily gross and gross to date) and The Numbers' daily domestic chart publish these figures, with studio estimates appearing the following morning.\n\n`{\"format\": \"llm_question\", \"info\": {\"sdk_version\": \"0.9.0\", \"rating\": {\"quality\": 3, \"ambiguity\": 3, \"resolvability\": 4, \"passes\": true}}}`",
+   "resolution_criteria": "This question resolves on the domestic daily box-office gross shown for \"Avengers: Doomsday\" on Box Office Mojo's daily chart page for Thursday, December 24, 2026: https://www.boxofficemojo.com/date/2026-12-24/ (the page currently displays \"No data available\" for this future date and populates after December 24, 2026). The value to forecast is that figure expressed in millions of US dollars — for example, a displayed gross of $27,395,725 resolves as 27.4. The figure is read as displayed on that page at 23:59 UTC on December 25, 2026, and any later revision by the source does not change the resolution. \"Domestic\" means the United States and Canada, as the source defines it. If Box Office Mojo shows no figure for this title on that date at that time, the figure reported for December 24, 2026 on The Numbers' daily domestic box office chart is used instead; if neither source publishes one, [credible sources](https://www.metaculus.com/faq/#definitions) are used.",
+   "fine_print": "The question concerns the calendar-day gross for December 24, 2026, and resolves on that figure even if the film's domestic release date differs from December 18, 2026.",
+   "unit": "million $",
+   "options": null,
+   "all_options_ever": null,
+   "scaling": {
+    "range_min": 5,
+    "range_max": 70,
+    "nominal_min": 5,
+    "nominal_max": 70,
+    "zero_point": null,
+    "open_lower_bound": true,
+    "open_upper_bound": true,
+    "inbound_outcome_count": 200
+   },
+   "open_time": "2026-12-14T14:06:07Z",
+   "scheduled_close_time": "2026-12-14T17:06:07Z",
+   "scheduled_resolve_time": "2026-12-25T23:59:00Z",
+   "nr_forecasters": 122,
+   "status": "open",
+   "my_forecast_start_time": null,
+   "tournament": "minibench"
+  }
+ ]
+}

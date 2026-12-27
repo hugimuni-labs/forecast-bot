@@ -1,0 +1,3 @@
+OK   q47347 discrete: Forecast: 10%: 7 cases, 50%: 8.75 cases, 90%: 12 cases
+OK   q47348 multiple_choice: Forecast: No new human A(H5) case, but at least one new human case of another avian influenza A virus (e.g. A(H9N2)) is reported 63.0%, No new human case of any avian influenza A virus is reported 20.0%, A new human A(H5) case (H5N1, H5N6 or unsubtyped H5) is reported, whether or not a non-H5 case is also reported 17.0%
+2 ok, 0 with errors, 0 open questions without a forecast

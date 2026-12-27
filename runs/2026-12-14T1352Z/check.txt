@@ -1,0 +1,2 @@
+OK   q47340 multiple_choice: Forecast: Liu Chien-kuo (劉建國) 96.0%, No one is sworn in as Yunlin County magistrate on December 25, 2026 2.0%, Chang Chia-chun (張嘉郡) 1.0%, Someone other than Liu Chien-kuo or Chang Chia-chun (e.g. an acting magistrate) 1.0%
+1 ok, 0 with errors, 0 open questions without a forecast
